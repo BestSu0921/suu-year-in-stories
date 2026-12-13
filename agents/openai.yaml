@@ -1,0 +1,13 @@
+interface:
+  display_name: 年度报告设计师
+  short_description: "从一段回忆、照片或数据出发，设计互动年度报告和分享海报，支持三款选样与原创设计"
+  default_prompt: "请用 $suu-year-in-stories 读懂我的材料，帮我设计一份可打开的互动年报，只问还缺的关键信息。"
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

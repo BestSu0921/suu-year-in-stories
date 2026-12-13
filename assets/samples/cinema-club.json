@@ -1,0 +1,25 @@
+{
+  "year": "2026", "period": "1 月 — 11 月", "brand": "河岸放映室",
+  "theme": "bloom", "title": ["散场", "以后"], "example": true,
+  "intro": "还记得那块挂在两棵树之间的白幕吗？",
+  "ending": "下一场，还是老地方。",
+  "pages": [
+    {
+      "type": "moment", "label": "四月 · 开场", "heading": "风先来了",
+      "text": "银幕鼓成了帆。前排的两位观众，\n一人拉住了一个角。"
+    },
+    {
+      "type": "metric", "label": "露天放映", "heading": "把幕布挂上树梢，一共",
+      "value": 27, "unit": "次", "text": "有一回雨下到一半，\n大家把椅子搬进了长廊。"
+    },
+    {
+      "type": "moment", "label": "十一月 · 散场", "heading": "下周见",
+      "text": "最后一排的椅子上，\n压着一张写了这三个字的电影票。", "share": true
+    },
+    {
+      "type": "months", "label": "放映月历", "heading": "沿着河岸亮起的夜晚",
+      "value": 27, "unit": "场", "months": [0,0,0,2,4,3,5,6,3,2,2,null],
+      "text": "八月的六场放映，\n有三场是小朋友点的片子。", "share": false
+    }
+  ]
+}

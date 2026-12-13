@@ -1,0 +1,420 @@
+[
+ {
+  "id": "rush",
+  "name": "破风",
+  "sample": 0,
+  "family": "节奏",
+  "signals": [
+   "运动",
+   "数字",
+   "对比"
+  ],
+  "moods": [
+   "动感"
+  ],
+  "caption": "让大数字斜切入画，线圈跟着节奏展开。",
+  "seconds": 4
+ },
+ {
+  "id": "film",
+  "name": "漫游",
+  "sample": 1,
+  "family": "影像",
+  "signals": [
+   "旅行",
+   "照片"
+  ],
+  "moods": [
+   "温暖",
+   "电影"
+  ],
+  "caption": "把旅途照片叠成相纸，让列车从画面穿过。",
+  "seconds": 10,
+  "variantOf": "cinema"
+ },
+ {
+  "id": "folio",
+  "name": "书页",
+  "sample": 2,
+  "family": "纸本",
+  "signals": [
+   "阅读",
+   "成长",
+   "数字"
+  ],
+  "moods": [
+   "简洁",
+   "温暖"
+  ],
+  "caption": "翻开纸页，用一枚朱印标出值得记住的数字。",
+  "seconds": 7
+ },
+ {
+  "id": "echo",
+  "name": "回响",
+  "sample": 3,
+  "family": "节奏",
+  "signals": [
+   "音乐",
+   "偏好",
+   "对比"
+  ],
+  "moods": [
+   "动感"
+  ],
+  "caption": "把偏好变成旋转的声纹，一层层展开。",
+  "seconds": 5,
+  "variantOf": "vinyl"
+ },
+ {
+  "id": "form",
+  "name": "构筑",
+  "sample": 4,
+  "family": "空间",
+  "signals": [
+   "团队",
+   "对比",
+   "数字"
+  ],
+  "moods": [
+   "科技"
+  ],
+  "caption": "让项目逐层搭起，把对比放进清晰的网格。",
+  "seconds": 6
+ },
+ {
+  "id": "reel",
+  "name": "显影",
+  "sample": 6,
+  "family": "影像",
+  "signals": [
+   "摄影",
+   "照片"
+  ],
+  "moods": [
+   "电影",
+   "动感"
+  ],
+  "caption": "记忆卡化成光丝，再显出一卷底片。",
+  "seconds": 15
+ },
+ {
+  "id": "trail",
+  "name": "年轨",
+  "sample": 0,
+  "family": "路线",
+  "signals": [
+   "日期",
+   "成长",
+   "运动",
+   "旅行"
+  ],
+  "moods": [
+   "简洁"
+  ],
+  "caption": "将日期连成路线，点一站回到当天。",
+  "seconds": 9
+ },
+ {
+  "id": "opal",
+  "name": "霁光",
+  "sample": 4,
+  "family": "空间",
+  "signals": [
+   "团队",
+   "数字"
+  ],
+  "moods": [
+   "简洁",
+   "科技"
+  ],
+  "caption": "珠光绳结缓缓旋转，让一个关键数字成为主角。",
+  "seconds": 8
+ },
+ {
+  "id": "album",
+  "name": "一册",
+  "sample": 2,
+  "family": "纸本",
+  "signals": [
+   "摄影",
+   "照片",
+   "阅读"
+  ],
+  "moods": [
+   "简洁"
+  ],
+  "caption": "把照片与标题排成一本留白充足的画册。",
+  "seconds": 9,
+  "variantOf": "prints"
+ },
+ {
+  "id": "breeze",
+  "name": "风起",
+  "sample": 1,
+  "family": "插画",
+  "signals": [
+   "旅行",
+   "成长"
+  ],
+  "moods": [
+   "温暖",
+   "电影"
+  ],
+  "caption": "跟着纸飞机穿过云海，看远近景错开移动。",
+  "seconds": 12
+ },
+ {
+  "id": "bloom",
+  "name": "花序",
+  "sample": 5,
+  "family": "插画",
+  "signals": [
+   "公益",
+   "成长",
+   "生活"
+  ],
+  "moods": [
+   "温暖"
+  ],
+  "caption": "让枝叶逐步舒展，用一束花收尾。",
+  "seconds": 11
+ },
+ {
+  "id": "isles",
+  "name": "跳岛收集",
+  "sample": 0,
+  "family": "游戏",
+  "signals": [
+   "运动",
+   "成长"
+  ],
+  "moods": [
+   "好玩"
+  ],
+  "caption": "按住蓄力，松手跳岛，精准落地能拿星晶。",
+  "seconds": 5
+ },
+ {
+  "id": "cinema",
+  "name": "电影运镜",
+  "sample": 1,
+  "family": "影像",
+  "signals": [
+   "旅行",
+   "摄影",
+   "照片"
+  ],
+  "moods": [
+   "电影"
+  ],
+  "caption": "用日轮、车窗和灯光把前后两幕接起来。",
+  "seconds": 13
+ },
+ {
+  "id": "prints",
+  "name": "手翻相册",
+  "sample": 6,
+  "family": "纸本",
+  "signals": [
+   "摄影",
+   "照片",
+   "生活"
+  ],
+  "moods": [
+   "温暖",
+   "简洁"
+  ],
+  "caption": "点相纸读背后的话，拖走一张看下一张。",
+  "seconds": 6
+ },
+ {
+  "id": "mist",
+  "name": "擦雾显影",
+  "sample": 1,
+  "family": "探索",
+  "signals": [
+   "照片",
+   "生活",
+   "旅行"
+  ],
+  "moods": [
+   "电影",
+   "温暖"
+  ],
+  "caption": "用手指擦开雾气，露出照片和记录。",
+  "seconds": 8
+ },
+ {
+  "id": "diorama",
+  "name": "微缩世界",
+  "sample": 4,
+  "family": "空间",
+  "signals": [
+   "团队",
+   "数字",
+   "成长"
+  ],
+  "moods": [
+   "科技",
+   "好玩"
+  ],
+  "caption": "拖动旋转立体小城，点建筑跳到对应章节。",
+  "seconds": 9
+ },
+ {
+  "id": "zoom",
+  "name": "无限缩放",
+  "sample": 6,
+  "family": "空间",
+  "signals": [
+   "摄影",
+   "日期",
+   "生活"
+  ],
+  "moods": [
+   "科技",
+   "电影"
+  ],
+  "caption": "穿过层层画框，让上一幕的细节长成下一幕。",
+  "seconds": 12
+ },
+ {
+  "id": "choice",
+  "name": "人生模拟器",
+  "sample": 5,
+  "family": "探索",
+  "signals": [
+   "成长",
+   "生活",
+   "日期"
+  ],
+  "moods": [
+   "好玩",
+   "温暖"
+  ],
+  "caption": "自己挑下一段经历，决定阅读顺序。",
+  "seconds": 6
+ },
+ {
+  "id": "runner",
+  "name": "横版冒险",
+  "sample": 0,
+  "family": "游戏",
+  "signals": [
+   "运动",
+   "旅行",
+   "成长"
+  ],
+  "moods": [
+   "好玩",
+   "动感"
+  ],
+  "caption": "按住让小旅人跑过四季，松手就停。",
+  "seconds": 4,
+  "variantOf": "isles"
+ },
+ {
+  "id": "museum",
+  "name": "年度博物馆",
+  "sample": 4,
+  "family": "展览",
+  "signals": [
+   "团队",
+   "偏好",
+   "摄影",
+   "公益"
+  ],
+  "moods": [
+   "简洁",
+   "电影"
+  ],
+  "caption": "逐件点亮展品，像逛展一样看年度成果。",
+  "seconds": 11
+ },
+ {
+  "id": "box",
+  "name": "记忆盲盒",
+  "sample": 3,
+  "family": "探索",
+  "signals": [
+   "偏好",
+   "生活"
+  ],
+  "moods": [
+   "好玩",
+   "动感"
+  ],
+  "caption": "轻触拆开礼盒，揭晓这一页的数字。",
+  "seconds": 4
+ },
+ {
+  "id": "vinyl",
+  "name": "黑胶唱片",
+  "sample": 3,
+  "family": "节奏",
+  "signals": [
+   "音乐",
+   "偏好"
+  ],
+  "moods": [
+   "动感",
+   "电影"
+  ],
+  "caption": "用手指拨动唱片，像换曲一样换章节。",
+  "seconds": 7
+ },
+ {
+  "id": "scroll",
+  "name": "手绘长卷",
+  "sample": 2,
+  "family": "插画",
+  "signals": [
+   "阅读",
+   "日期",
+   "旅行",
+   "公益"
+  ],
+  "moods": [
+   "简洁",
+   "温暖"
+  ],
+  "caption": "向左拉动山水长卷，沿着画面读下一段。",
+  "seconds": 14
+ },
+ {
+  "id": "passport",
+  "name": "年度护照",
+  "sample": 1,
+  "family": "路线",
+  "signals": [
+   "旅行",
+   "运动",
+   "日期"
+  ],
+  "moods": [
+   "好玩",
+   "简洁"
+  ],
+  "caption": "逐站盖章，留下自己的通关印记。",
+  "seconds": 5,
+  "variantOf": "trail"
+ },
+ {
+  "id": "letter",
+  "name": "未来来信",
+  "sample": 5,
+  "family": "纸本",
+  "signals": [
+   "生活",
+   "公益",
+   "成长",
+   "阅读"
+  ],
+  "moods": [
+   "温暖"
+  ],
+  "caption": "向上抽出信纸，读写给未来的一段话。",
+  "seconds": 10
+ }
+]
