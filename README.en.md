@@ -4,7 +4,11 @@
 
 Turn a few lines of notes, a memory, or an annual recap into an interactive, offline-ready mobile web story. Ships with **10 general-purpose templates**, **2 bespoke fitness editions** (a 68-second interactive film and a rotatable 3D figurine), and **3 double-sided 3D keepsake demos**—zero accounts, zero backend APIs, zero external runtime scripts.
 
-**Live Demo** — Try all 12 templates and 3D keepsakes right in your browser: **[Open Interactive Gallery](https://bestsu0921.github.io/suu-year-in-stories/)** (or download the repo and open [examples/index.html](examples/index.html) offline).
+> **Live Demo:** **[Open Interactive Gallery →](https://bestsu0921.github.io/suu-year-in-stories/)**　｜　Or download the repo and open [examples/index.html](examples/index.html) offline.
+
+## Preview
+
+### 1. Templates & 3D Figurine
 
 <p align="center">
   <img src="examples/preview-posters.jpg" alt="10 general templates and shareable posters" width="100%" />
@@ -13,21 +17,22 @@ Turn a few lines of notes, a memory, or an annual recap into an interactive, off
   <img src="examples/preview-styles.jpg" alt="Three distinct covers from the same 3 lines of reading notes" width="49%" />
   <img src="examples/preview-crystal.jpg" alt="Rotatable 3D figurine, display dome, and partner snapshot" width="49%" />
 </p>
-<p align="center">
-  <a href="https://bestsu0921.github.io/suu-year-in-stories/examples/film.html">
-    <img src="examples/preview-film.gif" alt="68-second interactive film transition preview — click to open live demo" width="320" />
-  </a>
-  <br />
-  <sub><em>68s Interactive Film highlight (tap the preview above to launch the live interactive edition)</em></sub>
-</p>
 
-### Featured Live Demos
+### 2. 68-Second Interactive Film (Silent Demo)
 
-- **[Crystal Keepsake (3D Figurine)](https://bestsu0921.github.io/suu-year-in-stories/examples/crystal.html)** ([local](examples/crystal.html)) — Spin the 3D figurine, high-five your workout partner, stack weight plates, and export snapshots. 8 fictional profiles, up to 8 scenes.
-- **[Forge Persistence Into Light (68s Film)](https://bestsu0921.github.io/suu-year-in-stories/examples/film.html)** ([local](examples/film.html)) — Tap play in the top-right corner for the full 10-chapter, 68-second interactive movie (auto-adapts to 40s / 12s for sparse profiles). Exportable to silent MP4.
-- **[Template Studio & Editor](https://bestsu0921.github.io/suu-year-in-stories/examples/studio.html)** ([local](examples/studio.html)) — Compare 3 styles side by side from the same input, edit live, and export a standalone offline H5 + share posters.
-- **[Reading](https://bestsu0921.github.io/suu-year-in-stories/examples/reading.html) · [Travel](https://bestsu0921.github.io/suu-year-in-stories/examples/travel.html) · [Listening](https://bestsu0921.github.io/suu-year-in-stories/examples/listening.html)** ([local](examples/reading.html)) — Draggable double-sided 3D WebGL keepsakes with monthly exploration and automatic static fallback.
-- **[Night Express](https://bestsu0921.github.io/suu-year-in-stories/examples/cinema.html) · [Company Recap (3 Audiences)](https://bestsu0921.github.io/suu-year-in-stories/examples/company.html)** ([local](examples/cinema.html)) — 7-second rain-night train opening and multi-audience storytelling from one shared dataset.
+https://github.com/user-attachments/assets/0dbe9fe2-9c9f-466a-a84d-d0b587b28cb7
+
+*Full 10-chapter continuous run above. Launch the **[live interactive edition](https://bestsu0921.github.io/suu-year-in-stories/examples/film.html)** to jump chapters, switch seasons, or preview shorter branches (68s / 40s / 12s).*
+
+### 3. Featured Live Demos
+
+| Demo | Highlights | Links |
+| --- | --- | --- |
+| **Crystal Keepsake** | Rotatable 3D figurine, partner high-five, weight-plate stack (8 profiles, up to 8 scenes) | [Live](https://bestsu0921.github.io/suu-year-in-stories/examples/crystal.html) · [Local](examples/crystal.html) |
+| **Interactive Film (68s)** | 10-chapter movie with auto-branching for sparse profiles & silent MP4 export | [Live](https://bestsu0921.github.io/suu-year-in-stories/examples/film.html) · [Local](examples/film.html) |
+| **Template Studio** | Compare 3 styles from the same data, edit live, export standalone offline H5 + posters | [Live](https://bestsu0921.github.io/suu-year-in-stories/examples/studio.html) · [Local](examples/studio.html) |
+| **3D Keepsakes** | Draggable double-sided WebGL books & records with static fallback | [Reading](https://bestsu0921.github.io/suu-year-in-stories/examples/reading.html) · [Travel](https://bestsu0921.github.io/suu-year-in-stories/examples/travel.html) · [Listening](https://bestsu0921.github.io/suu-year-in-stories/examples/listening.html) |
+| **Night Express & Company** | 7s rain-night train opening; 1 dataset told for customers, staff, or leadership | [Cinema](https://bestsu0921.github.io/suu-year-in-stories/examples/cinema.html) · [Company](https://bestsu0921.github.io/suu-year-in-stories/examples/company.html) |
 
 ## Quick Start
 
