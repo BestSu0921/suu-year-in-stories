@@ -1,0 +1,15 @@
+{
+  "kind": "reading", "year": 2026, "example": true,
+  "records": [
+    {"date":"2026-01-04","label":"窗边的灯","share":true},
+    {"date":"2026-02-13","label":"岛屿图鉴","share":true},
+    {"date":"2026-04-07","label":"折过角的那一页","share":false},
+    {"date":"2026-04-07","label":"河的另一边","share":true},
+    {"date":"2026-05-29","label":"白鸟的信","share":true},
+    {"date":"2026-07-09","label":"海边植物志","share":true},
+    {"date":"2026-08-15","label":"纸上的群山","share":true},
+    {"date":"2026-10-06","label":"长日散步","share":true},
+    {"date":"2026-11-18","label":"夜航手记","share":true},
+    {"date":"2026-12-10","label":"冬夜书房","share":true}
+  ]
+}

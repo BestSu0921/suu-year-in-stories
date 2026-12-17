@@ -1,0 +1,10 @@
+{
+  "kind": "listening", "year": 2026, "example": true,
+  "records": [
+    {"date":"2026-01-20","label":"清晨的耳机","share":true},
+    {"date":"2026-04-02","label":"雨停前的车站","share":true},
+    {"date":"2026-06-03","label":"厨房里的旧电台","share":true},
+    {"date":"2026-07-24","label":"散步时的单曲循环","share":true},
+    {"date":"2026-12-08","label":"回家的末班车","share":true}
+  ]
+}

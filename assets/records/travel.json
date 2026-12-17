@@ -1,0 +1,10 @@
+{
+  "kind": "travel", "year": 2026, "example": true,
+  "records": [
+    {"date":"2026-03-18","label":"渡船开往对岸","share":true},
+    {"date":"2026-05-15","label":"沿着海堤骑车","share":true},
+    {"date":"2026-06-30","label":"山间慢车","share":true},
+    {"date":"2026-09-17","label":"私藏的小路","share":false},
+    {"date":"2026-10-02","label":"在灯塔等日落","share":true}
+  ]
+}

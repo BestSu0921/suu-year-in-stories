@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light"><title>年迹 · 年度藏品</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#172528;color:var(--ink);font:15px system-ui,sans-serif;display:grid;place-items:center}
+main{width:min(100%,490px);height:100vh;height:100dvh;min-height:500px;position:relative;background:linear-gradient(165deg,#fff9 0%,transparent 44%),var(--paper);overflow:hidden;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) min(6vw,29px) max(20px,env(safe-area-inset-bottom));isolation:isolate}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{font-size:12px;letter-spacing:.08em;border-bottom:1px solid #18221a38;padding-bottom:10px}
+button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;text-decoration:none;touch-action:manipulation;min-height:42px;padding:6px 10px;border-radius:30px}
+button:focus-visible,a:focus-visible{outline:3px solid #b85629}button:active{transform:translateY(1px)}button:disabled{opacity:.35;cursor:default}
+#play{border:1px solid #18221a50;font-size:13px;min-width:65px}section{text-align:center;margin-top:clamp(15px,4vh,50px)}
+small{letter-spacing:.2em;font:600 11px system-ui}h1{font:700 clamp(28px,min(9.3vw,5.1vh),46px)/1.3 Georgia,"Songti SC","SimSun",serif;letter-spacing:.04em;margin:9px 0}
+p{margin:0;font-size:14px;line-height:1.55}#stage{flex:1;min-height:100px;position:relative;margin:0 -7%;touch-action:none;cursor:grab;user-select:none}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+#stage:after{content:"";position:absolute;z-index:-1;inset:83% 19% 5%;background:radial-gradient(ellipse,#231d1560,transparent 67%);filter:blur(7px)}
+#hint{text-align:center;min-height:32px;font-size:12px;letter-spacing:.06em}
+nav{gap:3px;margin:0 0 12px;height:56px}
+nav button{position:relative;border-radius:5px;font:12px system-ui;padding:0;flex:1;height:100%;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:5px}
+nav i{display:block;width:65%;border-radius:2px;background:var(--ink);opacity:.75}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}nav button[aria-pressed=true] i{background:currentColor}
+footer{border-top:1px solid #18221a38;padding-top:13px;font-size:14px}
+#next,dialog a{background:var(--ink);color:var(--paper);padding:12px 23px;font-weight:600}
+#progress{font:italic 16px Georgia}dialog{width:min(86%,360px);padding:12px;border:0;border-radius:14px;text-align:center;color:inherit;background:var(--paper)}
+dialog::backdrop{background:#0b1e29b8}dialog img{max-width:100%;max-height:64vh}dialog p{padding:8px 0;font-size:12px}dialog a{display:inline-block}
+@media(max-height:660px){section{margin-top:12px}h1{margin:4px 0}header{padding-bottom:5px}nav{height:43px;margin-bottom:6px}footer{padding-top:6px}#hint{min-height:22px}p{font-size:13px}}
+</style></head>
+<body><main>
+<header><b id="brand"></b><button id="play">连播</button></header>
+<section aria-live="polite"><small id="kicker"></small><h1></h1><p id="summary"></p></section>
+<div id="stage"><canvas id="view" aria-label="年度藏品"></canvas></div>
+<button id="hint"></button>
+<nav aria-label="按月查看"></nav>
+<footer><button id="prev">上一页</button><span id="progress"></span><button id="next">打开这一年 →</button></footer>
+<dialog><img alt="公开记录纪念海报"><p>只含已允许公开的记录 · 可长按保存</p><button id="close">关闭</button><a download="year.png">下载 PNG</a></dialog>
+</main><script type="application/json" id="input">__INPUT__</script>
+<script>
+'use strict';
+__PROGRAM__
+</script></body></html>

@@ -1,0 +1,37 @@
+<script type="application/json" id="sport-input">@@profiles@@</script>
+<script>
+const records=JSON.parse(document.getElementById('sport-input').textContent);
+const editing=new URLSearchParams(location.search).has('edit');
+if(editing)document.addEventListener('DOMContentLoaded',()=>{
+ const snapshot='<!doctype html>\n'+document.documentElement.outerHTML;
+ const kind='@@theme@@',is3d=kind==='crystal';
+ document.body.className='';
+ document.body.innerHTML='<style>body{margin:0!important;overflow:auto!important;background:#eeeafe!important;color:#262044!important;font:16px/1.6 system-ui!important;display:block!important;user-select:text!important}article{max-width:540px;margin:5vh auto;padding:24px}article input,article select,article button{font:inherit;color:#231943;background:#fff;border:0;border-radius:12px;width:100%;padding:13px;margin:5px 0 14px;box-sizing:border-box;user-select:text}article button{background:#583ad0;color:white;font-weight:bold;cursor:pointer}article a{color:#4834ab}article h2{font-size:28px}article small{display:block;color:#554c77;margin:0 0 18px}</style><article><b>年迹 / 2026</b><h2></h2><small>这里用虚构档案试排。调整称呼与课次，导出一份只含当前档案的示例。真实记录请按文档配置，勿在此填写隐私信息。</small><form><label>故事分支<select id="variant"></select></label><label>示例称呼<input required maxlength="8" id="nickname"></label><label>训练课次<input id="lessons" required type="number" max="9999" step="1"></label><small id="days"></small><button>下载这份 HTML</button></form><a id="look">预览所选分支原稿 ↗</a></article>';
+ const el=id=>document.getElementById(id);
+ document.querySelector('h2').textContent=is3d?'紫晶收藏 · 3D 手办':'把坚持铸成光 · 电影版';
+ const picker=el('variant'),name=el('nickname'),lessons=el('lessons');
+ for(const [id,row] of Object.entries(records)){
+   picker.add(new Option((row.name||'新朋友')+' · '+row.lessons+' 节 · '+(row.dates?.length||0)+' 天',id));
+ }
+ function refresh(){
+   const row=records[picker.value];
+   name.value=row.name||'新朋友';name.disabled=!row.name;
+   lessons.value=row.lessons;lessons.disabled=!row.lessons;
+   const counts=is3d?row.coaches:row.coaches?.map(t=>t[1])||[];
+   lessons.min=Math.max(row.dates?.length||0,...counts);
+   el('days').textContent=row.lessons?'保留原档案的日期、教练与场馆。课次至少 '+lessons.min+' 节。':'无课记录只展示开场与回顾。';
+   el('look').href=location.pathname+'?member='+encodeURIComponent(picker.value);
+ }
+ picker.onchange=refresh;refresh();
+ document.querySelector('form').onsubmit=e=>{
+   e.preventDefault();
+   const row={...records[picker.value],lessons:Number(lessons.value)};
+   if(row.name)row.name=name.value.trim()||row.name;
+   const json=JSON.stringify({[picker.value]:row}).replace(/</g,'\\u003c');
+   const html=snapshot.replace(/(<script type="application\/json" id="sport-input">)[^<]*/,(_,opening)=>opening+json);
+   const a=document.createElement('a');
+   a.download=kind+'-2026.html';a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ };
+});
+</script>

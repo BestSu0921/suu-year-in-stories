@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6854d8">
+<title>把坚持铸成光 · 运动 2026 年度报告</title>
+<meta name="description" content="一份可点读、可连播的年度训练回顾。">
+<style>
+@font-face{font-family:Brush;src:url(@@brush@@)}
+@font-face{font-family:Digits;src:url(@@digits@@);font-weight:700}
+@font-face{font-family:Serif;src:url(@@serif@@)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#090b16;color:white;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+main{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 32% 16%,#332e55,transparent 53%),radial-gradient(ellipse at 78% 90%,#443349,transparent 50%),#101022;isolation:isolate}
+#stage{position:relative;touch-action:none;overflow:hidden;box-shadow:0 0 85px #0008;user-select:none;-webkit-user-select:none;outline:0}
+canvas{display:block;width:100%;height:100%;pointer-events:none}
+#touch{position:absolute;inset:0}
+button,a{font:inherit;color:inherit;border:none;text-decoration:none;cursor:pointer}
+#touch button{position:absolute;background:none;padding:0;transform:translate(-50%,-50%);border-radius:12px}
+button:focus-visible,a:focus-visible{outline:2px solid #ffea79;outline-offset:-2px}
+#msg{position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);text-align:center;font-size:14px;line-height:1.6;color:white;background:#10121bea;border-radius:14px;width:max-content;max-width:82%;padding:13px 19px;pointer-events:none}
+#desc{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+dialog{padding:0;border:none;background:#151521;color:white;max-width:94vw;max-height:95dvh;border-radius:22px;box-shadow:0 6px 80px #000a}
+dialog::backdrop{background:#040409ce;backdrop-filter:blur(9px)}
+#share img{display:block;max-height:73vh;max-width:90vw;margin:auto}
+nav{display:flex;gap:10px;justify-content:center;padding:14px}
+nav>*{background:#ffffff16;border-radius:30px;padding:10px 19px}
+nav a{background:white;color:#181922}
+#share p{text-align:center;font-size:12px;margin:10px 0 0;color:#e2dde6}
+#chapters{width:min(350px,92vw);max-height:82vh;overflow:auto;background:#f8f6ff;color:#322853;padding:14px;box-shadow:0 24px 90px #19094755}
+#chapters header,#cuts button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 14px}
+#chapters header{font-size:18px;font-weight:700;margin:3px 0 9px}
+#chapters button{background:transparent;color:inherit;min-height:44px;cursor:pointer;border-radius:13px}
+#cuts button{border-bottom:1px solid #3922780b;font-size:15px}
+#cuts button span{font:16px Digits,monospace;opacity:.8;letter-spacing:1px}
+#cuts button[aria-current=true]{background:#5943cc;color:white}
+#chapters button:focus-visible{outline:2px solid #a995ff}
+</style>
+</head>
+<body>
+<main>
+<div id="stage" role="region" aria-label="运动 2026 年度报告，示例数据。上滑前进，下滑返回，左右切换细节，空格暂停。">
+<canvas aria-hidden="true"></canvas><div id="touch"></div>
+<div id="desc" aria-live="polite"></div><aside id="msg" role="status" hidden></aside>
+</div>
+</main>
+<dialog id="share" aria-label="保存动态"><img alt="年度报告分享图"><p>长按图片保存 · 已隐藏个人资料</p><nav><button id="close">返回</button><a download="我的年度运动.png">保存图片</a></nav></dialog>
+<dialog id="chapters" aria-label="章节目录"><header>选一幕看<button id="closeCuts" aria-label="关闭目录">关闭</button></header><div id="cuts"></div></dialog>
+@@editor@@
+<script>
+'use strict';
+if(!editing){
+const SRC=@@sources@@;
+@@code@@
+}
+</script>
+</body></html>

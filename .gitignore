@@ -1,5 +1,6 @@
-output/
-inputs/
 __pycache__/
+node_modules/
+out/
+inputs/
 .env
 .DS_Store

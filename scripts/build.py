@@ -6,7 +6,7 @@ from pathlib import Path
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 CATALOG = json.loads((ASSETS/'directions.json').read_text(encoding='utf8'))
 THEMES = tuple(row['id'] for row in CATALOG)
-TYPES = ('metric','bars','timeline','collection','photo','moment','months')
+TYPES = ('metric','bars','timeline','collection','photo','moment','months','achievement','people','map','metrics')
 
 def check(test, msg):
     if not test:
@@ -26,6 +26,7 @@ def photo(item, base):
     if re.fullmatch(r'data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*',path):
         return
     f=(base/path).resolve()
+    check(f.is_relative_to(base.resolve()), '请把图片放在输入文件所在目录或其子目录内')
     check(f.suffix.lower() in ['.jpg','.jpeg','.png','.webp'] and f.is_file(), '需要本地 JPG、PNG 或 WebP 图片')
     b=f.read_bytes()
     ext='jpeg' if b.startswith(b'\xff\xd8') else 'png' if b.startswith(b'\x89PNG\r\n') else 'webp' if b[:4]==b'RIFF' and b[8:12]==b'WEBP' else None
@@ -36,9 +37,11 @@ def validate(d,base,custom=False):
     check(isinstance(d,dict),'输入应为 JSON 对象')
     check(custom or d.get('theme') in THEMES,'theme 请选择 '+', '.join(THEMES))
     if 'introSeconds' in d:
-        check(type(d['introSeconds']) is int and 3<=d['introSeconds']<=20,'introSeconds 需要 3–20 的整数秒数')
+        seconds=d['introSeconds']
+        check(type(seconds) in (int,float) and 2<=seconds<=20 and round(seconds,1)==seconds,'introSeconds 需要 2–20 秒，最多一位小数')
     check(isinstance(d.get('example'),bool),'请明确 example 是 true 还是 false')
-    check(isinstance(d.get('poster',True),bool),'poster 只能为布尔值')
+    for flag in ('poster','pagePosters'):
+        check(isinstance(d.get(flag,True),bool),flag+' 只能为布尔值')
     if d.get('poster') is False:d.setdefault('ending','')
     for k,length in [('year',9),('period',32),('brand',14),('intro',25),('ending',26)]:
         word(d.get(k),length,k,k=='ending' and d.get('poster') is False)
@@ -62,6 +65,7 @@ def validate(d,base,custom=False):
         check(d['editions'][0]['order']==ids and all(d['editions'][0][k]==d[k] for k in ('title','intro','ending')),'第一版的标题、引言、结语和顺序应和主稿一致')
     photo(d,base)
     count=0
+    hero_count=0
     for i,p in enumerate(d['pages'],1):
         key=f'第 {i} 页'
         check(isinstance(p,dict) and p.get('type') in TYPES, key+' type 请选择 '+', '.join(TYPES))
@@ -76,7 +80,12 @@ def validate(d,base,custom=False):
             word(p.get('unit'),6,key+' unit',True)
             num(p.get('value'),key+' value')
         check(isinstance(p.get('share',True),bool),key+' share 只能为布尔值')
-        count+=int(p.get('share',True))
+        check(isinstance(p.get('summary',True),bool),key+' summary 只能为布尔值')
+        count+=int(p.get('share',True) and p.get('summary',True))
+        check(isinstance(p.get('hero',False),bool),key+' hero 只能为布尔值')
+        if p.get('hero'):
+            hero_count+=1
+            check(hero_count==1 and p.get('share',True) and p.get('summary',True),key+' 总海报主角只能指定一个已选的公开章节')
         photo(p,base)
         typ=p['type']
         if 'baseline' in p:
@@ -90,16 +99,27 @@ def validate(d,base,custom=False):
             check(known and sum(known)==p['value'],key+' 需要至少一个已知月份，合计须与 value 相同')
             check(not any(k in p for k in ('items','notes','photo')),key+' 月历页使用 months，不附明细或照片')
             continue
-        if typ in ('metric','photo','moment'):
+        if typ in ('metric','photo','moment','achievement'):
+            check(not any(k in p for k in ('items','notes','months')),key+' 此版式不使用明细或月份')
             continue
         values=p.get('items')
-        check(isinstance(values,list) and 1<=len(values)<=(5 if typ=='bars' else 6),key+' 明细数量有误')
+        limit={'bars':5,'people':4,'metrics':4,'map':5}.get(typ,6)
+        check(isinstance(values,list) and 1<=len(values)<=limit,key+' 明细数量有误')
         if "notes" in p:
             check(isinstance(p["notes"],list) and len(p["notes"])==len(values),key+" notes 需要与明细一一对应")
             for note in p["notes"]:word(note,30,key+" 点击文案")
         for item in values:
             if typ=='collection':
                 word(item,9,key+' 标签')
+            elif typ in ('people','map','metrics'):
+                numeric=typ=='metrics'
+                check(isinstance(item,list) and len(item)==(3 if numeric else 2),key+' 明细列数不对')
+                word(item[0],8,key+' 明细名')
+                if numeric:
+                    num(item[1],key+' 指标值')
+                    word(item[2],6,key+' 指标单位',True)
+                else:
+                    word(item[1],12,key+' 说明')
             else:
                 check(isinstance(item,list) and len(item)==2,key+' 明细需为二元数组')
                 word(item[0],10 if typ=='bars' else 6,key+' 明细名')
@@ -109,19 +129,83 @@ def validate(d,base,custom=False):
                 else:
                     word(item[1],18,key+' 事件')
         if p.get('partsOfTotal'):check(abs(sum(v[1] for v in values)-p['value'])<.00001,key+' 分项合计与总数不一致')
-    check(d.get('poster') is False or count<=6,'海报最多展示 6 项，其余页面设 share 为 false')
+    check(d.get('poster') is False or count<=6,'总海报最多展示 6 项，其余页面设 summary 为 false')
+
+def public_story(d):
+    """Only explicitly opted-in chapters. Drop notes, photos, logos and extra metadata."""
+    result={k:d[k] for k in ('theme','year','period','example','brand','brandColor','title','intro',
+                              'ending','poster','pagePosters','introSeconds') if k in d}
+    common=('type','label','heading','text','summary','hero','share')
+    result['pages']=[]
+    for p in d['pages']:
+        if p.get('share') is not True:
+            continue
+        allowed=common+('value','unit','baseline','partsOfTotal','items')
+        if p.get('type')=='months':
+            allowed+=('months',)
+        result['pages'].append({k:p[k] for k in allowed if k in p})
+    check(result['pages'],'没有明确设置 share:true 的公开章节')
+    return result
+
+def save_html(target, content, budget=None):
+    data=content.encode('utf8')
+    if budget is not None:
+        check(budget>0 and len(data)<=budget*1024,f'成品 {len(data)} 字节，超出 {budget} KiB 预算')
+    target.parent.mkdir(parents=True,exist_ok=True)
+    target.write_bytes(data)
+    print(target.resolve(),len(data),'bytes')
+
+def resources(themes):
+    # The studio shares resources across previews. A standalone report keeps one set.
+    path=ASSETS/'fonts'
+    def uri(file,mime):
+        return 'data:'+mime+';base64,'+base64.b64encode(file.read_bytes()).decode('ascii')
+    def font(name,family,weight,file):
+        notice=(path/f'{name}-OFL.txt').read_text(encoding='utf8')
+        src=uri(path/file,'font/woff2')
+        return f'/* {notice} */\n@font-face{{font-family:"{family}";font-weight:{weight};font-display:swap;src:url({src}) format("woff2")}}'
+    css,art,faces={},{},{}
+    for theme in themes:
+        key=('brush' if theme=='breeze' else 'serif' if theme in
+             ('bloom','cinema') else 'sans')
+        number='lora' if key!='sans' else 'barlow-condensed'
+        faces[theme]=[key,number]
+        if key not in css:
+            css[key]=font('year-'+key,'Year-'+key,{'serif':600,'brush':400,'sans':700}[key],'year-'+key+'.woff2')
+        if number not in css:
+            weight=500 if number=='lora' else 700
+            css[number]=font(number,'Lora' if number=='lora' else 'Barlow Condensed',weight,f'{number}-latin-{weight}-normal.woff2')
+        if theme in ('bloom','breeze','reel','cinema','vault','memory','trail','form','diorama'):
+            parts=('', '-1') if theme in ('form','trail','diorama') else ('','-1','-2','-3')
+            if theme=='cinema':parts+=('-night','-dawn','-cabin','-station','-sea','-coast','-platform')
+            def illustration(s):
+                file=ASSETS/'art'/(theme+s+'.webp')
+                if file.is_file():
+                    return uri(file,'image/webp')
+                from landscapes import scene
+                return 'data:image/svg+xml;base64,'+base64.b64encode(scene(theme,s).encode()).decode()
+            art[theme]=' '.join(illustration(s) for s in parts)
+    return dict(css=css,art=art,faces=faces)
+
+def dress(shell,theme):
+    if '/*__OFFLINE_FONTS__*/' not in shell:
+        return shell
+    pack=resources([theme])
+    return (shell.replace('/*__OFFLINE_FONTS__*/','\n'.join(pack['css'].values()))
+            .replace('__TYPEFACE__',pack['faces'][theme][0])
+            .replace('__PLATES__',pack['art'].get(theme,'')))
 
 def render(d, shell, engine):
     check(shell.count('__STORY_ENGINE__')==1 and shell.count('__STORY_JSON__')==1,'外壳应包含两个模板插槽')
     d={k:v for k,v in d.items() if k not in ('editions','currentView')}
     data=json.dumps(d,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<','\\u003c')
-    return shell.replace('__STORY_ENGINE__',engine).replace('__STORY_JSON__',data)
+    return dress(shell,d.get('theme','bloom')).replace('__STORY_ENGINE__',engine).replace('__STORY_JSON__',data)
 
 def studio(samples, shell, engine, options=None):
     def safe(value):
         return json.dumps(value,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     tpl=(ASSETS/'studio.html').read_text(encoding='utf8')
-    slots={'__RENDERER__':engine,'__SHELL__':safe(shell),'__SAMPLES__':safe(samples),
+    slots={'__PACKS__':safe(resources(THEMES)),'__RENDERER__':engine,'__SHELL__':safe(shell),'__SAMPLES__':safe(samples),
            '__CATALOG__':safe(CATALOG),'__OPTIONS__':safe(options or {})}
     return re.sub('|'.join(slots),lambda m:slots[m[0]],tpl)
 
@@ -130,6 +214,8 @@ def main():
     a.add_argument('data',type=Path)
     a.add_argument('-o','--output',type=Path,required=True)
     a.add_argument('--theme',choices=(*THEMES,'all'))
+    a.add_argument('--public',action='store_true',help='Keep only explicitly shared chapters, without photos, notes or custom fields')
+    a.add_argument('--max-kib',type=int,help='Refuse oversized outputs before writing')
     a.add_argument('--guide',action='store_true',help='Create a local three-direction comparison and editable H5 exporter')
     a.add_argument('--picks',help='Three different theme IDs, comma separated, in the requested order for --guide')
     a.add_argument('--topic',default='',help='Optional scenario for --guide')
@@ -139,6 +225,11 @@ def main():
     args=a.parse_args()
     try:
         d=json.loads(args.data.read_text(encoding='utf-8-sig'))
+        check(isinstance(d,dict),'输入应为 JSON 对象')
+        if args.public:
+            check(not args.guide and not args.engine and args.shell==ASSETS/'shell.html','公开版仅支持内置独立页')
+            check(isinstance(d.get('pages'),list) and all(isinstance(p,dict) for p in d['pages']),'pages 需要章节列表')
+            d=public_story(d)
         engine=(args.engine or ASSETS/'engine.js').read_text(encoding='utf8')
         shell=args.shell.read_text(encoding='utf8')
         check(args.output.suffix.lower()=='.html','输出文件名应以 .html 结尾')
@@ -147,22 +238,18 @@ def main():
             check(args.guide and len(picks)==len(set(picks))==3 and set(picks)<=set(THEMES),'--picks 只和 --guide 一起使用，填写三个不同的内置模板代码')
         if args.guide:
             check(not args.engine and args.shell==ASSETS/'shell.html' and not args.theme,'--guide 使用内置样式自动推荐，请勿和 --theme、--engine、--shell 一起使用')
-            d.setdefault('theme','folio')
+            d.setdefault('theme','bloom')
             validate(d,args.data.parent)
             target=args.output
-            target.parent.mkdir(parents=True,exist_ok=True)
             result=studio([d],shell,engine,dict(custom=True,topic=args.topic,mood=args.mood,picks=picks))
-            target.write_text(result,encoding='utf8')
-            print(target.resolve())
+            save_html(target,result,args.max_kib)
             return
         for theme in THEMES if args.theme=='all' else [args.theme]:
             if theme:d['theme']=theme
             validate(d,args.data.parent,bool(args.engine))
             target=args.output
             if args.theme=='all':target=target.with_name(target.stem+'-'+theme+'.html')
-            target.parent.mkdir(parents=True,exist_ok=True)
-            target.write_text(render(d,shell,engine),encoding='utf8')
-            print(target.resolve())
+            save_html(target,render(d,shell,engine),args.max_kib)
     except (ValueError,OSError,OverflowError) as exc:a.error(str(exc))
 if __name__=='__main__':
     main()

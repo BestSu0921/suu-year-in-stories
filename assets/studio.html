@@ -86,12 +86,15 @@ section,#chooser{margin-top:20px;padding-top:14px}
 <header><div class="brand"><svg class="logo" viewBox="0 0 32 32" fill="currentColor"><path d="M1 5 17 1v25L1 31z"/><path d="m20 3 5 2v23l-5-2zm8 4 3 2v21l-3-2z"/><path stroke="white" stroke-width="1.6" d="M9 9v13m-6-6 12-1m-10-4 8 9M5 21l8-11"/></svg>年迹<small>年度报告设计室</small></div><div class="tools"><button id="guide" aria-label="设计指南"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.8 12 14m0 2v2"/></svg>设计指南</button><button class="solid" id="export"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M4 14v5h16v-5m-8 1V3m-5 7 5 5 5-5"/></svg>导出 H5</button></div></header>
 <main>
 <div id="desk"><div class="headrow line"><h1>你想回顾什么？</h1><button class="close-panel" aria-label="关闭风格面板">×</button></div>
-<div id="scenarios"><div id="examples"></div><button id="myInput">填我的数据</button></div>
+<div id="scenarios"><div id="examples"></div><button id="myInput">填我的数据</button><button id="original" hidden>看本款故事</button></div>
 <p id="typeLine">先用示例体验，或填自己的记录。</p>
+<div id="sports" hidden style="margin:14px 0 4px;font-size:14px;line-height:2;color:#45356a">
+<strong>运动专版</strong>　<a href="crystal.html">3D 手办</a> · <a href="crystal.html?edit=1">换档案</a>　<a href="film.html">年度电影</a> · <a href="film.html?edit=1">换档案</a>
+</div>
 <div id="audiences" hidden></div><details id="facts6" hidden></details><div id="taste"><div class="line"><h2>希望它看起来怎样？</h2><select id="kind" aria-label="想突出什么内容"><option value="自动识别">内容自动识别</option><option>数字对比</option><option>日期足迹</option><option>照片影像</option><option>故事文字</option><option>偏好清单</option></select></div>
 <div id="moods"></div></div>
 <section id="chooser">
-<div class="line"><h2 id="matchTitle">为这份内容推荐</h2><div class="flex opt"><button id="more">换一组</button><button id="all">风格库 · 25</button></div></div>
+<div class="line"><h2 id="matchTitle">为这份内容推荐</h2><div class="flex opt"><button id="more">换一组</button><button id="all">风格库 · 10</button></div></div>
 <div id="cards"></div>
 <div class="line playrow"><button class="solid" id="autoPick">直接看首选</button><div id="timing"><span>片头</span><select id="speed" aria-label="片头时长"></select><button id="replay" aria-label="重播片头">重播</button></div></div>
 <div id="caption"><span></span></div></section>
@@ -101,7 +104,7 @@ section,#chooser{margin-top:20px;padding-top:14px}
 <button class="solid" id="finish">查看效果</button></div>
 <div id="stage"><div id="screen"><iframe title="年报互动预览" allow="web-share" id="preview"></iframe></div></div></main>
 <nav id="mobile"><button id="pick"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>选风格</button><button class="edit"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m4 15 12-12 5 5L9 20l-6 1zm10-10 5 5M4 15l5 5M13 21h9"/></svg>编辑内容</button><button id="end"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m4 17 6-6 4 4 2-2 4 4"/><circle cx="15" cy="8" r="1.5"/></svg>看海报</button></nav>
-<dialog id="gallery"><div class="line dhead"><h2>20 个方向 · 5 个变体</h2><button class="x" aria-label="关闭风格库">×</button></div><div class="pad"><div id="filters" class="chips"></div><div id="tiles"></div></div></dialog>
+<dialog id="gallery"><div class="line dhead"><h2>10 款风格</h2><button class="x" aria-label="关闭风格库">×</button></div><div class="pad"><div id="galleryMode" class="chips" hidden></div><div id="filters" class="chips"></div><div id="tiles"></div></div></dialog>
 <dialog id="quick"><div class="line dhead"><h2>用我的记录试试</h2><button class="x" aria-label="关闭">×</button></div>
 <div class="pad"><p class="mini">数字和回忆可以混着写。回忆用「短名 | 标题 | 正文」，稍后可加照片。数字默认展示在海报上，回忆默认不公开。</p>
 <label>想回顾什么？<input id="subject" maxlength="12" placeholder="例如，我的阅读年"></label>
@@ -114,32 +117,51 @@ section,#chooser{margin-top:20px;padding-top:14px}
 <h2>按读者选开场</h2><p>有多种读者版本时，可切换标题、开场和阅读顺序。改数字会同步给所有版本。编辑内容 → 封面可以设置品牌色和 Logo。构筑支持原值对比，年轨适合看进展，博物馆适合看成果。导出的 H5 只保留当前读法，包含所有章节。</p><h2>从一句话开始</h2><p>先选示例，或用「填我的数据」输入几行数字。如果手里有表格、截图或零散的故事，可以在对话里直接发给「年度报告设计师」，说「帮我看看今年有什么值得记住的，先给我三种做法」。</p>
 <h2>选不出风格也没关系</h2><p>这个页面会按内容和偏好在本机匹配三种方案。点「直接看首选」就用第一款，换一组会保留相同的数据。进入报告后，按画面提示操作，也能用下一页或自动播放。编辑内容后可重新匹配。</p>
 <h2>先挑一个值得记住的瞬间</h2><p>先问读者会记住什么。比如「练了 48 种动作」交代规模，「中秋节晚饭前，留了二十分钟给平板支撑」才让这份报告有了主角。</p>
-<h2>片头要有变化</h2><p>例如「显影」先让记忆卡在手中回弹，再沿着边缘化成光丝，最后让曝光后的底片带出标题。「年轨」取第一组时间线做封面，没有时间线时按章节连线。片头可暂停、跳过、重播，点「开启回顾」可随时进入正文。选中的秒数会一并导出。</p>
+<h2>片头要有变化</h2><p>例如「显影」让胶片上卷，再由曝光后的底片带出标题。「年轨」取第一组时间线做封面，没有时间线时沿地图设站，最后才按章节连线。片头可暂停、跳过、重播，点「开启回顾」可随时进入正文。选中的秒数会一并导出。</p>
 <h2>选风格时可以这样搜</h2>
 <div id="stylewords">
-<div><b>一册 · Editorial Design</b>编辑式排版。搜 Photo Essay 或 Contact Sheet，找照片和留白的节奏。</div>
-<div><b>霁光 · Iridescent 3D</b>珠光材质随角度变色。搭配 Soft Minimalism，留一个清晰的主角。</div>
-<div><b>风起 · Parallax</b>分层视差。搜 Anime Background Art，看云、远山与近景怎么分层。</div>
-<div><b>花序 · Botanical Illustration</b>植物插画。搭配 Grain Texture 纸纹，线条沿着花茎逐步生长。</div>
-<div><b>显影 · Particle Dissolve</b>粒子消散接 Light Leak 漏光，像电影片头。可搜 Cinematic Title Sequence。</div>
+<div><b>电影运镜 · Cinema</b>雨夜站台、带年度数据的车票、月下过桥，天亮时抵达海边。长按内页可暂时隐藏文字和按钮，松手继续阅读。</div>
+<div><b>微缩世界 · Diorama</b>把章节做成立体小城，点建筑进入故事。</div>
+<div><b>浮光 · Glass Medal</b>让年份铸进透明年章，按章节切换光色。</div>
+<div><b>记忆载入 · Memory Card</b>从记忆卡到光流再到胶片，结尾把公开记录存回卡片。</div>
+<div><b>风起 · Travel Journal</b>夏日水粉画、飞行轨迹和毛边纸，给风景和标题各留一块空间。</div>
+<div><b>花序 · Botanical Illustration</b>植物图谱。让日期沿着花枝展开，保留竖排题签与纸纹。</div>
+<div><b>显影 · Film Advance</b>过卷与取景框。照片停稳之后，片名随影像显现。</div>
 <div><b>年轨 · Path Animation</b>路径动画。搜 Illustrated Timeline 看路线叙事，按滚动进度讲故事可搜 Scrollytelling。</div>
 <div><b>破风 · Kinetic Typography</b>动态字体。通过间距、字重和移动速度表达冲刺。</div>
 <div><b>构筑 · Isometric Illustration</b>等轴测插画。将抽象的项目、模块与成果装配到同一画面。</div></div>
-<h2>按喜欢的动作挑</h2><p>想自己决定下一页看什么，试人生模拟器或微缩世界。想跟着画面走，试电影运镜、无限缩放、手绘长卷。喜欢动手，试跳岛收集、横版冒险、黑胶唱片、擦雾显影。喜欢收藏实物，试手翻相册、记忆盲盒、年度博物馆、年度护照或未来来信。</p>
-<h2>经典模板</h2><p>破风用线圈加速，漫游让列车开进相纸，书页用书签引出下一章，回响像唱片一样旋转，构筑让一年的交付逐层叠起。点行业示例可以换数据，点模板只换版式。</p>
+<h2>按内容挑</h2><p>有一组里程碑，试年轨。有同伴和地点，试浮光。想让照片连成一段旅程，试显影或电影运镜。点示例换数据，点模板保留原有内容。</p>
+<h2>单独带走一页</h2><p>点右上角的分享本页，保存这一页的标题、数字、配图和正文。明细里的点按故事不会印出来。可在编辑器里分别设置单页分享和总海报。</p>
 <h2>每屏只回答一个问题</h2><p>用瞬间讲一件小事，用条形图做比较，用月历看节奏。月历上的花纹随数值变大，点一下查看当月记录。想停在最后一页正文，可以在编辑内容的海报页取消末尾海报。</p>
-<h2>最后留一张能独立读懂的海报</h2><p>最多勾选 6 项。全部取消可只留标题、品牌、年度、区间和结语。请检查公开范围，导出的网页仍包含全部章节。海报尺寸为 1080 × 1620 像素。</p>
+<h2>最后留一张能独立读懂的海报</h2><p>最多勾选 6 项。全部取消可只留标题、品牌、年度、区间和结语。请检查公开范围，导出的网页仍包含全部章节。总海报为 1080 × 1620 像素，单页为 1080 × 1800 像素。</p>
 <h2>自己做一份</h2><p>从相近的示例开始，编辑封面、数字和故事，再导出完整 H5。修改只在本次页面中保留，刷新前请导出。导出的网页包含所有内页，海报隐藏项仍在网页中。照片仅在本机处理。</p>
-<p class="tip">想跳出这二十五款？把数据交给「年度报告设计师」，说「从零设计，用一张不断打印的收据串起全年消费，最后撕下票根做海报」。可以自由替换主题、构图、手势和分镜。</p>
+<p class="tip">想跳出这十款？把数据交给「年度报告设计师」，说「从零设计，用一张不断打印的收据串起全年消费，最后撕下票根做海报」。可以自由替换主题、构图、手势和分镜。</p>
 <h2>网页与动效参考</h2><p><a href="https://www.framer.com/community/contests/agents-hackathon/submissions/RhyYy6bsLCZGFNMxGwsmTw/" target="_blank" rel="noreferrer">Framer AI 设计案例</a> 看极简的摄影版式，<a href="https://www.framer.com/awards/" target="_blank" rel="noreferrer">Framer Awards</a> 看编辑排版和动态字体，<a href="https://tympanus.net/codrops/2026/06/23/podium-building-a-website-where-running-becomes-storytelling/" target="_blank" rel="noreferrer">Podium</a> 看跑步故事的镜头，<a href="https://tympanus.net/codrops/2026/05/21/creating-scroll-driven-svg-map-animations-with-gsap/" target="_blank" rel="noreferrer">Codrops 路线动画</a> 看路径推进，<a href="https://ipd.me/articles/436" target="_blank" rel="noreferrer">人生轨迹案例</a> 看时间节点如何串联。</p><h2>年度报告参考</h2><p><a href="https://newsroom.spotify.com/2025-12-03/2025-wrapped-user-experience/" target="_blank" rel="noreferrer">Spotify Wrapped</a> 的数据叙事、<a href="https://support.strava.com/en-us/articles/15401959-how-do-i-view-my-year-in-sport" target="_blank" rel="noreferrer">Strava</a> 的可选总结卡、<a href="https://github.com/mohitk05/react-insta-stories" target="_blank" rel="noreferrer">故事播放器</a> 的按住暂停、<a href="https://github.com/remotion-dev/github-unwrapped" target="_blank" rel="noreferrer">GitHub Unwrapped</a> 的数据分镜。</p>
 </div></dialog>
 <script>
 __RENDERER__
 const shell=__SHELL__,samples=__SAMPLES__;
-const qs=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],copy=o=>JSON.parse(JSON.stringify(o)),catalog=__CATALOG__,options=__OPTIONS__,templates=catalog.map(x=>x.name),codes=catalog.map(x=>x.id),sources=catalog.map(x=>x.sample),lengths=[],timing=[],speed=qs('#speed'),topics=['健身','旅行','阅读','音乐','团队','公益','摄影','公司','放映室'].slice(0,samples.length),desc=catalog.map(x=>x.caption),
+const packs=__PACKS__;
+const fontStyle=document.createElement('style');
+fontStyle.textContent=Object.values(packs.css).join('\n');document.head.append(fontStyle);
+const plateCache=new Map();
+function plate(url){
+ if(!plateCache.has(url)){
+  const img=new Image();img.src=url;
+  plateCache.set(url,img.decode().then(()=>img,()=>null))
+ }
+ return plateCache.get(url)
+}
+function dressed(id){
+ const fonts=packs.faces[id];
+ return shell.replace('/*__OFFLINE_FONTS__*/',()=>fonts.map(k=>packs.css[k]).join('\n'))
+  .replace('__TYPEFACE__',fonts[0]).replace('__PLATES__',packs.art[id]||'')
+}
+const qs=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],copy=o=>JSON.parse(JSON.stringify(o)),catalog=__CATALOG__,options=__OPTIONS__,templates=catalog.map(x=>x.name),codes=catalog.map(x=>x.id),sources=catalog.map(x=>x.sample),lengths=[],timing=[],speed=qs('#speed'),topics=['健身','旅行','阅读','音乐','团队','公益','摄影','公司','放映室','山行','夜车'].slice(0,samples.length),desc=catalog.map(x=>x.caption),
 drafts=copy(samples),frame=qs('#preview'),dialog=qs('#editor'),fields=qs('#fields'),help=qs('#help');
 const picked=codes.indexOf(new URLSearchParams(location.search).get('theme'));
-let theme=picked<0?0:picked,sel=options.custom?0:picked<0?7:sources[theme],edit=null,tabNo=0,player=null,loadingImage=false;
+const originals=options.originals||{},demoIndex=k=>originals[codes[k]]??sources[k];
+let theme=picked<0?0:picked,sel=options.custom?0:picked<0&&originals.vault==null?Math.min(9,drafts.length-1):demoIndex(theme),edit=null,tabNo=0,player=null,loadingImage=false;
 let mood=options.mood||'帮我定', material='自动识别',groupNo=0,order=[],shortlist=[], reasons={},external=options.custom?0:-1;
 const gallery=qs('#gallery'),quick=qs('#quick'),desk=qs('#desk');
 function rank(){
@@ -152,6 +174,8 @@ function rank(){
  const moments=ch.filter(p=>p.type==='moment'),onlyStories=moments.length===ch.length;
  if(moments.length)hit('生活',7,'有「'+moments[0].heading+'」这样的瞬间');
  if(photoCount)hit('照片',16,'有 '+photoCount+' 张照片');
+  if(/会员|账单|资产|积分|消费|成就/.test(head))hit('账单',25,'有会员或账单记录');
+  if(/记忆卡|存储卡|数字记忆|载入|存档|影像档案/.test(head))hit('存档',32,'用记忆卡收录这一年');
  for(let p of ch){
   if(p.type==='timeline')hit('日期',9,'有 '+p.items.length+' 个时间点');
   if(p.type==='months')hit('日期',9,'按月看「'+p.label+'」');
@@ -159,6 +183,9 @@ function rank(){
   if(p.type==='bars')hit('对比',7,'可比较「'+p.label+'」');
   if(p.type==='photo')hit('照片',8,'有影像章节');
   if(p.type==='metric')hit('数字',5,'突出「'+p.label+'」');
+  if(p.type==='achievement'||p.type==='metrics')hit('账单',18,'适合展示成就与明细');
+  if(p.type==='map')hit('地点',15,'有地名和路线');
+  if(p.type==='people')hit('同行',16,'有同行的人');
   for(let [key,re] of tag)if(re.test(p.label+' '+p.heading))hit(key,4,'包含「'+p.label+'」')
  }
  let override={'数字对比':'对比','日期足迹':'日期','照片影像':'照片','故事文字':'成长','偏好清单':'偏好'}[material];
@@ -167,52 +194,44 @@ function rank(){
  let available=catalog.map((item,k)=>{
   let ms=item.signals.filter(v=>marks[v]).sort((a,b)=>marks[b].n-marks[a].n);
   let moodBoost=item.moods.includes(mood)?16:0,score=ms.reduce((n,v,j)=>n+marks[v].n*(j===0?1:.58),0)+moodBoost;
-  if(item.id==='choice'&&ch.length<3)score-=22;
   if(ms.length&&moodBoost)score+=3;
   if(item.id==='trail'&&(ch.some(p=>p.type==='timeline')))score+=4;
-  if(item.id==='prints'&&photoCount)score+=5;
-  if(item.id==='isles'&&marks['运动'])score+=8;
+  if(item.id==='vault'&&marks['运动']&&marks['对比'])score+=11;
+  if(item.id==='memory'&&(photoCount||marks['摄影']))score+=mood==='科技'?12:4;
   if(item.id==='diorama'&&marks['团队'])score+=5;
-  if(item.id==='vinyl'&&marks['音乐'])score+=7;
-  if(item.id==='box'&&marks['偏好']&&marks['音乐'])score+=6;
+  if(item.id==='reel'&&marks['音乐'])score+=7;
   if(item.id==='bloom'&&marks['公益'])score+=7;
   if(item.id==='cinema'&&marks['旅行'])score+=5;
-  if(item.id==='album'&&!marks['照片']&&mood==='简洁')score+=4;
   if(item.id==='reel'&&marks['摄影'])score+=6;
-  if(item.id==='folio'&&marks['阅读'])score+=6;
-  if(item.id==='letter'&&(marks['生活']||marks['公益']))score+=4;
+  if(item.id==='bloom'&&marks['阅读'])score+=6;
   let why=ms.length?marks[ms[0]].why:'换种阅读方式';
   const amount=ch[0].label;
-  const detail={folio:'把「'+amount+'」写进书里',breeze:'跟着纸飞机看全年',scroll:'把 '+ch.length+' 段记录连成画',album:'大字与留白配合',cinema:'像电影一样回放',vinyl:'一页就是一首曲子',museum:'为 '+ch.length+' 段回忆布展',letter:'把故事收进信封',echo:'把偏好变成声纹',reel:'从胶片里翻出回忆',prints:'翻到背面读短句',mist:'擦开雾气读故事',box:'把数字藏成惊喜',choice:'自选 '+ch.length+' 段故事顺序',bloom:'用花束记住这一年',opal:'突出「'+amount+'」',form:'让成果逐层出现',passport:'为每个章节盖章',zoom:'放大画面看细节',film:'用车窗串联片段',trail:'按顺序看 '+ch.length+' 段经历',rush:'放大「'+amount+'」'};
+  const detail={vault:'用一枚年章和分色插画讲述「'+amount+'」',memory:'从记忆卡里载入 '+ch.length+' 幕',breeze:'跟着纸飞机看全年',cinema:'像电影一样回放',reel:'从胶片里翻出回忆',bloom:'用花束记住这一年',form:'让成果逐层出现',trail:'按顺序看 '+ch.length+' 段经历',rush:'放大「'+amount+'」'};
   if(detail[item.id])why=detail[item.id];
-  if(ms.length||item.id==='isles'||item.id==='runner'||item.id==='diorama'){
+  if(ms.length||item.id==='diorama'){
    let list=ch.find(p=>p.type==='timeline'),bars=ch.find(p=>p.type==='bars');
-   if(['isles','runner','diorama'].includes(item.id))why=ch.length+(item.id==='diorama'?' 个章节可探索':' 个章节可以闯关');
+   if(item.id==='diorama')why=ch.length+' 个章节可探索';
    if(item.id==='trail'&&list)why= '点亮 '+list.items.length+' 个日期';
-   if(item.id==='passport'&&list)why='在 '+list.items.length+' 个日期盖章';
-   if(item.id==='scroll'&&list)why='沿画卷读'+list.label;
    if(item.id==='cinema'&&list)why=list.items.length+' 个瞬间切镜回放';
    if(['rush','form'].includes(item.id)&&bars)why='对比'+bars.label;
-   if(['vinyl','echo'].includes(item.id)&&ch.some(p=>p.type==='collection'))why='用节奏呈现'+ch.find(p=>p.type==='collection').label;
-   if(['cinema','film','reel','prints','album'].includes(item.id)&&photoCount)why=({cinema:'像电影一样回放',film:'把照片带上列车',reel:'从底片渐渐显影',prints:'点照片看背面',album:'把照片排成画册'})[item.id];
+   if(['memory','cinema','reel'].includes(item.id)&&photoCount)why=({memory:'把照片串成记忆胶片',cinema:'像电影一样回放',reel:'从底片渐渐显影'})[item.id];
   }
   reasons[k]=why+(moodBoost?' · '+mood:'');
   if(!onlyStories&&marks['团队']?.n>=11&&mood==='帮我定'&&material==='自动识别'){
-   const boost={form:60,trail:47,museum:32};score+=boost[item.id]||0;
+   const boost={form:60,trail:47,cinema:32};score+=boost[item.id]||0;
    if(item.id==='form')reasons[k]=ch.some(p=>p.type==='bars')?'按类别看成果':'突出关键业绩';
-   if(item.id==='museum')reasons[k]='像逛展一样看成果';
    if(item.id==='trail')reasons[k]=ch.some(p=>p.type==='timeline')?'按日期读里程碑':'按章节读进展'
   }
   if(onlyStories&&['自动识别','故事文字'].includes(material)){
    const lead=moments[0].heading;
-   const ideas={letter:'拆信读「'+lead+'」',bloom:'让「'+lead+'」随花展开',museum:'点亮展品，回看「'+lead+'」',prints:'翻看「'+lead+'」背后的故事',cinema:'让「'+lead+'」成为第一幕',mist:'擦开雾气，重见「'+lead+'」'};
-   const bonus=photoCount?{prints:37,cinema:30,mist:24}:{letter:39,bloom:28,museum:26};
+   const ideas={breeze:'让纸飞机带来「'+lead+'」',bloom:'让「'+lead+'」随花展开',reel:'在胶片里重看「'+lead+'」',cinema:'让「'+lead+'」成为第一幕'};
+   const bonus=photoCount?{reel:37,cinema:30,memory:21}:{bloom:39,breeze:28,cinema:24};
    score+=(bonus[item.id]||0)*(mood==='帮我定'?1:.4);
    if(ideas[item.id])reasons[k]=ideas[item.id];
-   if(!photoCount&&['mist','prints','reel'].includes(item.id))score-=24;
-   if(['form','rush','opal'].includes(item.id))score-=22;
+   if(!photoCount&&item.id==='reel')score-=24;
+   if(['form','rush','vault'].includes(item.id))score-=22;
   }
-  if(ch.length<2&&['runner','isles','diorama','choice'].includes(item.id))score-=26;
+  if(ch.length<2&&item.id==='diorama')score-=26;
   return {k,score,family:item.family,series:item.variantOf||item.id}
  });
  while(available.length){
@@ -223,18 +242,22 @@ function rank(){
  }
  let preset=(options.picks||[]).map(id=>codes.indexOf(id));
  order=preset.length===3?preset.concat(picks.filter(k=>!preset.includes(k))):picks;
- let start=groupNo*3;shortlist=order.concat(order).slice(start,start+3);
+ let start=groupNo*3;shortlist=order.slice(start,start+3);
+ if(shortlist.length<3)shortlist.push(...order.slice(3,6-shortlist.length));
 }
-function thumbInto(b,k,wide=false){
+function thumbInto(b,k,wide=false,sourceIndex=sel){
  let cn=node(b,'canvas');cn.width=wide?264:206;cn.height=wide?386:304;cn.setAttribute('aria-hidden','true');
- let cur={...drafts[sel],theme:codes[k]};
- function paint(){
-  yearEngine(null,cur).thumb(cn);
+ let cur={...drafts[sourceIndex],theme:codes[k]};
+ async function paint(){
+  const images=new Map(),key=packs.faces[cur.theme][0];
   const pics=[...new Set([cur,...cur.pages].map(p=>p.photo).filter(Boolean))];
-  if(!pics.length||!['film','prints','album','reel','zoom','cinema','museum','mist'].includes(cur.theme))return;
-  Promise.all(pics.map(async path=>{let im=new Image();im.src=path;try{await im.decode();return [path,im]}catch{return null}})).then(ready=>{
-   if(cn.isConnected)yearEngine(null,cur,new Map(ready.filter(Boolean))).thumb(cn)
-  })
+  const covers=(packs.art[cur.theme]||'').split(' ').filter(Boolean);
+  await Promise.all([
+   document.fonts?.load('40px "Year-'+key+'"','年').catch(()=>{}),
+   ...pics.map(async path=>{const im=new Image();im.src=path;try{await im.decode();images.set(path,im)}catch{}}),
+   ...covers.map((url,i)=>plate(url).then(img=>{if(img)images.set('@'+i,img)}))
+  ]);
+  if(cn.isConnected)yearEngine(null,cur,images,key).thumb(cn)
  }
  if(wide)paint();else{
    let io=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(entries=>{if(entries[0].isIntersecting){io.disconnect();paint()}}):null;
@@ -296,50 +319,73 @@ function branding(d){
  node(fields,'small','品牌色会自动适配文字对比度。标志用于页头和海报，建议上传透明底深色图。','mini wide')
 }
 
-function showMatches(){
+let storyMode=!options.custom&&Object.keys(originals).length===catalog.length;
+function matchSource(k){return storyMode?demoIndex(k):sel}
+function showMatches(keepOrder=false){
  director(drafts[sel]);
- rank();
+ if(keepOrder&&storyMode){
+  shortlist=order.slice(groupNo*3,groupNo*3+3);
+  if(shortlist.length<3)shortlist.push(...order.slice(3,6-shortlist.length))
+ }else rank();
  const choices=qs('#cards');choices.replaceChildren();
  shortlist.forEach((k,j)=>{
   let b=makeButton(choices,'',()=>applyStyle(k),'suggestion');
-  thumbInto(b,k,true);
+  thumbInto(b,k,true,matchSource(k));
   let wrap=node(b,'span','','explain');
-  node(wrap,'b',templates[k]);node(wrap,'small','片头 '+(timing[k]||drafts[sel].introSeconds||lengths[k])+' 秒','durationTag');node(wrap,'small',reasons[k]);node(wrap,'span',desc[k]);
+  node(wrap,'b',templates[k]);node(wrap,'small','片头 '+(timing[k]||drafts[sel].introSeconds||lengths[k])+' 秒','durationTag');node(wrap,'small',storyMode?drafts[demoIndex(k)].title.join(''):reasons[k]);node(wrap,'span',desc[k]);
   b.dataset.num=String(j+1);b.dataset.id=String(k);b.setAttribute('aria-pressed',k===theme)
  });
- qs('#matchTitle').textContent=groupNo?'再试这三种':'为这份内容推荐';
+ qs('#matchTitle').textContent=storyMode?'每款一个故事':groupNo?'再试这三种':'为这份内容推荐';
  qs('#moods').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.textContent===mood));
  qs('#kind').value=material;
  qs('#typeLine').hidden=sel===external;
  qs('#myInput').textContent=sel===external?'编辑我的数据':'填我的数据';
  qs('#myInput').setAttribute('aria-pressed',sel===external);
 }
-function applyStyle(k){
+function applyStyle(k,close=true){
  theme=k;
+ if(storyMode){
+  sel=demoIndex(k);
+  director(drafts[sel])
+ }
+ if(!close){load(0);return}
  if(gallery.open)gallery.close();panel(false);load(0)
 }
 function freshMatches(choose=true){
  options.picks=[];groupNo=0;showMatches();
- if(choose)theme=shortlist[0];load(0)
+ if(choose)applyStyle(shortlist[0],false);else load(0)
 }
 function openAll(){
  const box=qs('#tiles');box.replaceChildren();gallery.showModal();player?.pause(true);
+ const modes=qs('#galleryMode'),available=!options.custom&&Object.keys(originals).length===catalog.length;
+ let examples=storyMode;
+ modes.replaceChildren();modes.hidden=!available;
+ if(available){
+  for(const [value,title] of [[true,'看各款故事'],[false,'用当前内容试排']]){
+   makeButton(modes,title,()=>{examples=value;filter(qs('#filters [aria-pressed=true]')?.textContent||'全部')})
+  }
+ }
  function filter(kind){
   box.replaceChildren();
+  all('#galleryMode button').forEach((b,i)=>b.setAttribute('aria-pressed',examples===(i===0)));
   all('#filters button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===kind));
   catalog.forEach((v,k)=>{
-   if(kind==='主方向'?v.variantOf:kind==='变体'?!v.variantOf:kind!=='全部'&&v.family!==kind)return;
-   let b=makeButton(box,'',()=>applyStyle(k),'tile');thumbInto(b,k);
-   b.setAttribute('aria-pressed',k===theme);node(b,'span',v.name+' · '+(timing[k]||drafts[sel].introSeconds||v.seconds)+' 秒');if(v.variantOf)node(b,'small','同系 · '+templates[codes.indexOf(v.variantOf)]);b.title=v.caption
+   if(kind!=='全部'&&v.family!==kind)return;
+   const source=examples?demoIndex(k):sel;
+   const b=makeButton(box,'',()=>{
+    storyMode=examples;sel=source;groupNo=0;showMatches()
+    applyStyle(k)
+   },'tile');thumbInto(b,k,false,source);
+   b.setAttribute('aria-pressed',k===theme);node(b,'span',v.name+' · '+(timing[k]||drafts[source].introSeconds||v.seconds)+' 秒');b.title=v.caption
   })
  }
  qs('#filters').replaceChildren();
- ['主方向','变体','全部',...new Set(catalog.map(x=>x.family))].forEach(v=>makeButton(qs('#filters'),v,()=>filter(v)));filter('主方向')
+ ['全部',...new Set(catalog.map(x=>x.family))].forEach(v=>makeButton(qs('#filters'),v,()=>filter(v)));filter('全部')
 }
 function clearLinks(){if(!gallery.open&&!quick.open&&!help.open&&!dialog.open)player?.pause(document.body.classList.contains('panel'))}
 gallery.onclose=()=>{qs('#tiles').replaceChildren();clearLinks()};quick.onclose=clearLinks;
 qs('#myInput').onclick=()=>{
- if(external>=0){if(sel===external){qs('.edit').click();return}sel=external;material='自动识别';freshMatches();return}
+ if(external>=0){if(sel===external){qs('.edit').click();return}storyMode=false;sel=external;material='自动识别';freshMatches();return}
  player?.pause(true);qs('#quickError').textContent='';qs('#qyear').value=String(new Date().getFullYear());quick.showModal()
 };
 qs('#create').onclick=()=>{
@@ -362,23 +408,27 @@ qs('#create').onclick=()=>{
  if(!m||!m[1].trim()||Math.abs(Number(m[2]))>=1e12||m[4]&&!m[4].trim())return err('第 '+(i+1)+' 行没有读懂。照着「读书 26 本」填写，单位后可用 | 加一句话。');
  let label=m[1].trim(),unit=m[3].trim(),value=Number(m[2]);
  if(/[，,。.]/.test(unit))return err('第 '+(i+1)+' 行的数字或单位不清楚，故事放在 | 后面即可。');
- pages.push({type:'metric',label,unit,value,heading:label,text:m[4]?.trim()||'这是我在'+yr+'年留下的一笔记录。',share:pages.filter(p=>p.share).length<6})
+ pages.push({type:'metric',label,unit,value,heading:label,text:m[4]?.trim()||'这是我在'+yr+'年留下的一笔记录。',summary:pages.filter(p=>p.share!==false).length<6})
  }
  let title=Array.from(subject);let m=Math.ceil(title.length/2);
  if(title.length<2||title.length>12)return err('主题请用 2–12 个字。');
  let d={title:[title.slice(0,m).join(''),title.slice(m).join('')],brand:subject+'回顾',year:yr,period,example:false,intro:'翻开这一年的记录。',ending:'下一页，留给明年。',pages};
- external=drafts.length;drafts.push(d);sel=external;quick.close();material='自动识别';freshMatches()
+ external=drafts.length;drafts.push(d);storyMode=false;sel=external;quick.close();material='自动识别';freshMatches()
 };
 
 function makeButton(el,str,handler,cl=''){let b=document.createElement('button');b.className=cl;b.textContent=str;b.onclick=handler;el.appendChild(b);return b}
 function node(el,tag,txt='',cl=''){let n=document.createElement(tag);n.className=cl;n.textContent=txt;el.appendChild(n);return n}
+qs('#sports').hidden=!options.sports;
 function source(){
  let cfg={...drafts[sel],theme:codes[theme],introSeconds:timing[theme]||drafts[sel].introSeconds||undefined};
  delete cfg.editions;delete cfg.currentView;
- return shell.replace('__STORY_ENGINE__',()=>yearEngine.toString()).replace('__STORY_JSON__',()=>JSON.stringify(cfg).replace(/</g,'\\u003c'))
+ return dressed(cfg.theme).replace('__STORY_ENGINE__',()=>yearEngine.toString()).replace('__STORY_JSON__',()=>JSON.stringify(cfg).replace(/</g,'\\u003c'))
 }
 function active(el,i){all(el+' button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
 function load(page=0){
+ const original=qs('#original');
+ original.hidden=options.custom||originals[codes[theme]]==null||sel===demoIndex(theme);
+ if(!original.hidden)original.textContent='读「'+drafts[demoIndex(theme)].title.join('')+'」';
  speed.options[0].textContent='默认 · '+(drafts[sel].introSeconds||lengths[theme])+' 秒';speed.value=String(timing[theme]||0);
  const d=drafts[sel];all('#cards button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.id===theme));active('#examples',sel);qs('#caption').classList.toggle('outside',!shortlist.includes(theme));qs('#caption span').textContent=templates[theme]+' · '+desc[theme];qs('#now').textContent=(d.example?'示例 · ':'')+d.brand;qs('#finish').textContent='预览「'+templates[theme]+'」';qs('#outline').replaceChildren();
  qs('#end').hidden=d.poster===false;
@@ -398,15 +448,16 @@ function load(page=0){
 function mark(){all('.scene').forEach((b,i)=>b.classList.toggle('active',player?.page===i))}
 setInterval(mark,350);
 catalog.forEach((item,j)=>lengths[j]=yearEngine(null,{...drafts[sel],theme:item.id,introSeconds:undefined}).lengthSec);
-if(!options.custom)topics.forEach((name,j)=>makeButton(qs('#examples'),name,()=>{sel=j;material='自动识别';freshMatches()}));
+if(!options.custom)topics.forEach((name,j)=>makeButton(qs('#examples'),name,()=>{storyMode=false;sel=j;material='自动识别';freshMatches()}));
 else{qs('.headrow h1').textContent='给这份回顾选个风格';qs('#scenarios').hidden=true}
 ['帮我定','简洁','温暖','动感','电影','好玩','科技'].forEach(s=>makeButton(qs('#moods'),s,()=>{mood=s;freshMatches()}));
 qs('#kind').onchange=e=>{material=e.target.value;freshMatches()};
 qs('#all').onclick=openAll;
-qs('#more').onclick=()=>{groupNo=(groupNo+1)%9;showMatches();theme=shortlist[0];load(0)};
+qs('#original').onclick=()=>{storyMode=true;sel=demoIndex(theme);material='自动识别';freshMatches(false);panel(false)};
+qs('#more').onclick=()=>{groupNo=(groupNo+1)%Math.ceil(catalog.length/3);showMatches(true);applyStyle(shortlist[0],false)};
 qs('#autoPick').onclick=()=>applyStyle(shortlist[0]);
 
-[0,...Array.from({length:18},(_,i)=>i+3)].forEach(s=>{node(speed,'option',s+' 秒').value=s});
+[0,...Array.from({length:16},(_,i)=>2+i/5),5.4,6,6.4,...Array.from({length:14},(_,i)=>i+7)].forEach(s=>{node(speed,'option',s+' 秒').value=s});
 speed.onchange=()=>{timing[theme]=Number(speed.value);showMatches();load(0);panel(false)};
 qs('#replay').onclick=()=>{panel(false);if(!player)return;if(player.page)player.go(0,true);player.introReplay()};
 
@@ -419,14 +470,14 @@ document.addEventListener('click',e=>{if(document.body.classList.contains('panel
 qs('#guide').onclick=()=>{player?.pause(true);help.showModal()};help.onclose=dialog.onclose=()=>player?.pause(document.body.classList.contains('panel'));
 all('dialog .x,#cancel').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 qs('#export').onclick=()=>{let a=document.createElement('a');a.download=drafts[sel].year+'-'+drafts[sel].brand+'-'+templates[theme]+'.html';a.href=URL.createObjectURL(new Blob([source()],{type:'text/html;charset=utf-8'}));document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
-let types={metric:'大数字',moment:'瞬间 · 文字或照片',months:'月历 · 十二个月',bars:'条形对比',timeline:'时间线',collection:'标签集',photo:'照片和数字'};
+let types={achievement:'成就 · 纪念章',people:'人物 · 同行者',map:'地图 · 路线示意',metrics:'多指标',metric:'大数字',moment:'瞬间 · 文字或照片',months:'月历 · 十二个月',bars:'条形对比',timeline:'时间线',collection:'标签集',photo:'照片和数字'};
 function field(key,o,label,lim,wide=false,lines=0){
  let box=node(fields,'label',label,wide?'wide':'');let el=node(box,lines?'textarea':'input');
  el.value=o[key]??'';if(lines)el.rows=lines;if(lim)el.maxLength=lim;
  el.oninput=()=>{o[key]=el.value};return el
 }
 function checkBox(o,key,label){
- let box=node(fields,'label','','wide flex'),el=node(box,'input');el.type='checkbox';el.checked=['share','poster'].includes(key)?o[key]!==false:!!o[key];node(box,'span',label);el.onchange=()=>o[key]=el.checked
+ let box=node(fields,'label','','wide flex'),el=node(box,'input');el.type='checkbox';el.checked=['share','summary','poster','pagePosters'].includes(key)?o[key]!==false:!!o[key];node(box,'span',label);el.onchange=()=>o[key]=el.checked
 }
 function choosePhoto(o){
  const box=node(fields,'div','','wide flex');box.style.gap='10px';
@@ -442,16 +493,23 @@ function notice(msg=''){let p=qs('#hint');p.textContent=msg||'修改只在本页
 function drawEditor(i){
  tabNo=i;let tabs=qs('#tabs');tabs.replaceChildren();fields.replaceChildren();notice();dialog.scrollTop=0;
  ['封面',...edit.pages.map((p,i)=>'第 '+(i+1)+' 页'),'海报'].forEach((n,j)=>makeButton(tabs,n,()=>drawEditor(j)));active('#tabs',i);
- if(edit.pages.length<12)makeButton(tabs,'＋ 加一页',()=>{edit.pages.push({label:'新指标',heading:'这一年，累计完成',value:0,unit:'次',type:'metric',text:'写下这个数字背后的故事。',share:edit.pages.filter(p=>p.share!==false).length<6});drawEditor(edit.pages.length)});
+ if(edit.pages.length<12)makeButton(tabs,'＋ 加一页',()=>{edit.pages.push({label:'新指标',heading:'这一年，累计完成',value:0,unit:'次',type:'metric',text:'写下这个数字背后的故事。',summary:edit.pages.filter(p=>p.share!==false&&p.summary!==false).length<6});drawEditor(edit.pages.length)});
  if(i===0){
  branding(edit);field('brand',edit,'报告名称',14,true);field('year',edit,'年份',9);field('period',edit,'统计区间',32);
- field(0,edit.title,'标题上半句',6);field(1,edit.title,'标题下半句',6);field('intro',edit,'开场白',25,true);if([1,5,8,12,13,14,16,19].includes(theme))choosePhoto(edit);checkBox(edit,'example','标记为示例数据，保留虚构数据时请勾选');
+ field(0,edit.title,'标题上半句',6);field(1,edit.title,'标题下半句',6);field('intro',edit,'开场白',25,true);choosePhoto(edit);checkBox(edit,'example','标记为示例数据，保留虚构数据时请勾选');
  }else if(i>edit.pages.length){
+ checkBox(edit,'pagePosters','允许分享封面和已公开的单页');
  checkBox(edit,'poster','在末尾加分享海报，取消后停在最后一页正文');
- field('ending',edit,'海报收尾句',26,true);node(fields,'p','最多选 6 项。全部取消可生成不含章节的纪念海报。完整 H5 仍保留全部内容。','mini wide');edit.pages.forEach(p=>checkBox(p,'share',p.label+' · '+(p.type==='moment'?p.heading:p.value+' '+p.unit)));
+ field('ending',edit,'海报收尾句',26,true);node(fields,'p','选择汇入总海报的公开章节，最多 6 项。单页分享含本页图片、正文和明细。完整 H5 保留所有内容。','mini wide');edit.pages.filter(p=>p.share!==false).forEach(p=>checkBox(p,'summary',p.label+' · '+(p.type==='moment'?p.heading:p.value+' '+p.unit)));
+ if(edit.pages.some(p=>p.share!==false&&p.summary!==false)){
+  const box=node(fields,'label','总海报主角','wide'),lead=node(box,'select');
+  node(lead,'option','自动选择首个公开数字').value='';
+  edit.pages.forEach((p,j)=>{if(p.share!==false&&p.summary!==false){const op=node(lead,'option',p.label);op.value=j;op.selected=!!p.hero}});
+  lead.onchange=()=>edit.pages.forEach((p,j)=>{delete p.hero;if(String(j)===lead.value)p.hero=true})
+ }
  }else{
  let p=edit.pages[i-1],label=node(fields,'label','版式'),select=node(label,'select');Object.keys(types).forEach(k=>{let opt=node(select,'option',types[k]);opt.value=k});select.value=p.type;
- select.onchange=()=>{let n=select.value;p.type=n;delete p.items;delete p.notes;delete p.rows;delete p.more;if(n==='moment')p.share=false;if(n==='bars')p.items=[['类别',0]];if(n==='timeline')p.items=[['01.01','新年第一天']];if(n==='collection')p.items=['标签'];drawEditor(i)};
+ select.onchange=()=>{let n=select.value;p.type=n;delete p.items;delete p.notes;delete p.rows;delete p.more;if(n==='moment')p.share=false;if(n==='bars')p.items=[['类别',0]];if(n==='timeline')p.items=[['01.01','新年第一天']];if(n==='collection')p.items=['标签'];if(n==='map')p.items=[['起点','出发']];if(n==='people')p.items=[['名字','同行']];if(n==='metrics')p.items=[['用时',0,'小时']];drawEditor(i)};
  const moment=p.type==='moment';
  field('label',p,moment?'短名或日期':'指标名称',10);field('heading',p,moment?'瞬间标题 · 最多 12 字':'数字前的引句',moment?12:24,true);
  if(!moment){let num=field('value',p,'数字',17);num.inputMode='decimal';field('unit',p,'单位',6)}
@@ -461,17 +519,17 @@ function drawEditor(i){
  if(p.type==='months'){
   if(p.monthLine===undefined)p.monthLine=(p.months||Array(12).fill(null)).map(v=>v??'-').join(' ');
   field('monthLine',p,'一月至十二月 · 用空格分隔，0 表示零，缺数据写 -',null,true,2);
-  node(fields,'small','上方数字填已知月份的合计。海报只显示合计。','mini wide')
- }else if(['metric','photo','moment'].includes(p.type))choosePhoto(p);
+  node(fields,'small','上方数字填已知月份的合计。单页海报按月显示，总海报只显示合计。','mini wide')
+ }else if(['achievement','metric','photo','moment'].includes(p.type))choosePhoto(p);
  else{
  if(p.rows===undefined)p.rows=p.items.map(z=>Array.isArray(z)?z.join(' | '):z).join('\n');
  if(p.more===undefined)p.more=(p.notes||[]).join('\n');
- field('rows',p,({bars:'每行一组，类别 | 数字，最多 5 组',timeline:'每行一条，日期 | 事件，最多 6 条',collection:'每行一个标签，最多 6 个'})[p.type],null,true,4);
+ field('rows',p,({people:'每行 姓名 | 简介或次数，最多 4 人',map:'按顺序每行 地点 | 日期或说明，最多 5 站，示意图不定位',metrics:'每行 指标 | 数字 | 单位，最多 4 项，单位可留空',bars:'每行一组，类别 | 数字，最多 5 组',timeline:'每行一条，日期 | 事件，最多 6 条',collection:'每行一个标签，最多 6 个'})[p.type],null,true,4);
  field('more',p,'点按后展开的故事 · 可选，每行对应一项，每行最多 30 字',null,true,3);
  }
  let actions=node(fields,'div','','line wide');
  if(edit.pages.length>1)makeButton(actions,'移除此页',()=>{edit.pages.splice(i-1,1);drawEditor(Math.min(i,edit.pages.length))},'danger');
- checkBox(p,'share',moment?'在海报中展示短名和标题':'在海报中展示此指标')
+ checkBox(p,'share','允许分享本页内容，并可选入总海报')
  }
 }
 all('.edit').forEach(b=>b.onclick=()=>{panel(false);player?.pause(true);edit=copy(drafts[sel]);drawEditor(player?.page||0);dialog.showModal()});
@@ -491,7 +549,7 @@ function confirmEdits(){
  else{p.baseline=number(p.baseline);if(p.baseline<0||p.value<0)err('对比图仅支持非负数。')}
  if(p.type!=='bars')delete p.partsOfTotal;
  if(p.type==='months'){
-  const parts=p.monthLine.trim().split(/[\s,，]+/);
+  const parts=(p.monthLine??p.months.map(v=>v??'-').join(' ')).trim().split(/[\s,，]+/);
   if(parts.length!==12||parts.every(v=>v==='-')||parts.some(v=>v!=='-'&&!/^\d+$/.test(v)))err('请填写 12 个月的非负整数，缺数据写 -，至少保留一个数。');
   p.months=parts.map(v=>v==='-'?null:Number(v));
   const sum=p.months.reduce((a,v)=>a+(v??0),0);
@@ -501,10 +559,16 @@ function confirmEdits(){
  let lines=p.text.split('\n');if(lines.length>2||lines.length===2&&lines.some(l=>l.length>19))err('手动分行最多两行，每行最多 19 字。');
  if(p.rows!==undefined){
  let rows=p.rows.trim().split('\n').map(l=>l.trim());nonempty(rows);
- if(rows.length>(p.type==='bars'?5:6))err('明细条数过多。');
+ if(rows.length>({bars:5,people:4,map:5,metrics:4}[p.type]||6))err('明细条数过多。');
  p.items=rows.map(l=>{
  if(p.type==='collection'){if(l.length>9)err('每个标签最多 9 字。');return l}
- let a=l.split(/[|｜]/).map(s=>s.trim());if(a.length!==2)err('每行用 | 分隔两项。');nonempty(a);
+ let a=l.split(/[|｜]/).map(s=>s.trim());
+ if(p.type==='metrics'){
+  if(a.length!==3||!a[0]||a[0].length>8||a[2].length>6)err('请填写 指标 | 数字 | 单位，名称最多 8 字，单位最多 6 字。');
+  a[1]=number(a[1]);return a
+ }
+ if(a.length!==2)err('每行用 | 分隔两项。');nonempty(a);
+ if(['map','people'].includes(p.type)&&(a[0].length>8||a[1].length>12))err('名称最多 8 字，说明最多 12 字。');
  if(p.type==='bars'){a[1]=number(a[1]);if(a[1]<0||a[0].length>10)err('类别最多 10 字，图表数值不能为负。')}
  if(p.type==='timeline'&&(a[0].length>6||a[1].length>18))err('日期最多 6 字，事件最多 18 字。');
  return a
@@ -513,12 +577,13 @@ function confirmEdits(){
  delete p.more;delete p.rows
  }
  if(p.partsOfTotal&&Math.abs(p.items.reduce((n,v)=>n+v[1],0)-p.value)>.00001)err('分项和总数不一致，请检查数字或取消总量拆分。');
- if(!['metric','photo','moment'].includes(p.type))delete p.photo
+ if(!['achievement','metric','photo','moment'].includes(p.type))delete p.photo
  });
- failed=d.pages.length+1;if(d.poster!==false){nonempty([d.ending]);let shared=d.pages.filter(p=>p.share!==false).length;if(shared>6)err('海报最多展示 6 项。');}
+  d.pages.forEach(p=>{if(p.share===false||p.summary===false)delete p.hero});
+ failed=d.pages.length+1;if(d.poster!==false){nonempty([d.ending]);let shared=d.pages.filter(p=>p.share!==false&&p.summary!==false).length;if(shared>6)err('总海报最多展示 6 项，请在海报页调整。');}
  }catch(e){drawEditor(failed);notice(e.message);return}
- drafts[sel]=d;dialog.close();options.picks=[];groupNo=0;showMatches();load(tabNo)
+ storyMode=false;drafts[sel]=d;dialog.close();options.picks=[];groupNo=0;showMatches();load(tabNo)
 }
-qs('#apply').onclick=confirmEdits;showMatches();if(picked<0)theme=shortlist[0];load();
+qs('#apply').onclick=confirmEdits;showMatches();if(picked<0&&originals.vault==null)theme=shortlist[0];load();
 if(innerWidth<=900&&picked<0)panel(true);
 </script></body></html>

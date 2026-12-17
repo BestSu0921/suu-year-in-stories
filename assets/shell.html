@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>年度回顾</title>
 <style>
+/*__OFFLINE_FONTS__*/
 *{box-sizing:border-box}body{background:#161616;margin:0;display:grid;place-content:center;height:100vh;height:100dvh;overflow:hidden;font:16px system-ui,"PingFang SC","Microsoft YaHei",sans-serif}button{font:inherit;cursor:pointer;border:0;background:transparent;padding:0;color:inherit;touch-action:manipulation}button:focus-visible{outline:3px solid #f57a35;outline-offset:2px}
 #yearstory{position:relative;height:100vh;height:100dvh;width:min(100vw,65vh);width:min(100vw,65dvh);overflow:hidden;isolation:isolate;touch-action:none;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;background:var(--bg);--top:max(15px,env(safe-area-inset-top));--base:max(12px,env(safe-area-inset-bottom));container-type:size}
 @media(max-width:550px) and (orientation:portrait){#yearstory{width:100vw}}
@@ -12,9 +13,70 @@
 #yearstory .ys-cinema{display:flex;align-items:center;justify-content:center;gap:11px;margin:3px auto 0;min-height:30px;font-size:13px;line-height:1}.ys-cinema span{position:relative;width:59px;height:2px;background:color-mix(in srgb,currentColor 19%,transparent);border-radius:10px}.ys-cinema i{position:absolute;inset:0;transform-origin:left;background:currentColor}.ys-act .ys-cinema button{min-height:32px;padding:0 6px;border-radius:0;font-weight:500;font-size:13px}.ys-cinema em{font:12px ui-monospace,monospace;min-width:21px}#yearstory .ys-cover{bottom:var(--base)}
 @media(max-height:650px){#yearstory .ys-cover{bottom:4px}.ys-act .ys-cinema button{min-height:25px}#yearstory .ys-cinema{min-height:25px;margin-top:1px}.ys-cover .ys-main{min-height:35px}}
 @media(max-height:510px){#yearstory .ys-cover{display:flex;align-items:center;justify-content:space-between;gap:3px}.ys-cover .ys-main{width:38%}#yearstory .ys-cinema{margin:0;gap:6px}.ys-cinema span{width:32px}.ys-cinema em{display:none}}
+#yearstory .ys-track{gap:4px;top:max(13px,env(safe-area-inset-top))}
+.ys-track span{height:2px}.ys-brand{gap:8px}.ys-brand b{font-weight:550;letter-spacing:.025em}
+.ys-brand svg{width:15px;height:15px}.ys-head,.ys-foot{font-weight:500}
+.ys-foot button{font-size:clamp(12px,3.55cqw,16px)}.ys-foot span{letter-spacing:.12em;font:12px ui-monospace,monospace}
+.ys-prev::before{content:'‹';font-size:1.35em}.ys-next::after{content:'›';font-size:1.35em}
+.ys-act .ys-choices{gap:23px}.ys-choices button{border-radius:0;padding:0 4px;font-weight:500}
+.ys-save button{font-weight:550}.ys-save .ys-main{flex:2}
+@media(prefers-reduced-motion:no-preference){
+#yearstory button{transition:transform .18s cubic-bezier(.22,.85,.21,1.24),opacity .15s}
+#yearstory button:active{transform:scale(.95);transition-duration:.08s}
+#yearstory .ys-main:active{transform:translateY(2px) scale(.975)}
+.ys-dialog:not([hidden]) img{animation:lift .27s cubic-bezier(.2,.82,.25,1) both}
+@keyframes lift{from{opacity:0;transform:translateY(12px) scale(.97)}}
+}
+#yearstory:is([data-theme="bloom"],[data-theme="reel"],[data-theme="cinema"],[data-theme="breeze"]){--edge:7.4%}
+#yearstory .ys-head,#yearstory .ys-foot,#yearstory .ys-track{left:var(--edge,5%);right:var(--edge,5%)}
+#yearstory[data-theme="breeze"]:has(.ys-cover:not([hidden])) .ys-head,#yearstory[data-theme="breeze"]:has(.ys-foot:not([hidden]) .ys-next:not([hidden])) .ys-head{color:#fffced;text-shadow:0 1px 6px #10303e70}
+#yearstory[data-theme="breeze"] .ys-track{color:#fffced}
+#yearstory:is([data-theme="bloom"],[data-theme="reel"],[data-theme="cinema"],[data-theme="breeze"]) .ys-brand b{font-size:clamp(11px,3.1cqw,14px);font-weight:500;letter-spacing:.045em}
+#yearstory:is([data-theme="bloom"],[data-theme="reel"],[data-theme="cinema"],[data-theme="breeze"]) .ys-cover .ys-main{border-radius:2px;width:54%;letter-spacing:.15em;font-weight:500;box-shadow:none}
+#yearstory[data-theme="bloom"] .ys-main{background:#96351f;color:#fff5e7}
+#yearstory[data-theme="breeze"] .ys-cover .ys-main{border-radius:40px;background:#124e5e;color:white}
+#yearstory[data-theme="cinema"] .ys-cover .ys-main{color:#172538;background:linear-gradient(106deg,#f6dba8,#fff1d2,#f9d594);font-weight:600;position:relative;box-shadow:0 6px 26px #0a101c55;gap:14px}
+#yearstory[data-theme="cinema"] .ys-cover .ys-main::after{content:"";width:18px;height:8px;background:currentColor;clip-path:polygon(0 45%,83% 45%,68% 0,77% 0,100% 54%,77% 100%,68% 100%,83% 63%,0 63%)}
+#yearstory[data-theme="cinema"] .ys-choices{margin-bottom:2.1cqh;gap:30px}
+#yearstory[data-theme="cinema"] .ys-choices [aria-pressed=true]{color:#ffdc99}
+#yearstory[data-theme="cinema"] .ys-save button{border-radius:4px;font-weight:500}
+#yearstory[data-theme="cinema"] .ys-save .ys-main{background:#ffe1ad}
+#yearstory[data-theme="cinema"] .ys-cinema{opacity:.82}
+#yearstory[data-theme="cinema"] :is(.ys-head,.ys-foot,.ys-cinema){text-shadow:0 1px 6px #010b16}
+#yearstory[data-theme="cinema"] .ys-page{color:#ffe5b1}
+#yearstory[data-theme="cinema"] .ys-track{color:#ffda94}
+#yearstory[data-theme="cinema"] :is(.ys-head,.ys-track,.ys-foot){opacity:var(--chrome,1)}
+#yearstory[data-theme="cinema"][data-screen="intro"] :is(.ys-track,.ys-head){visibility:hidden}
+#yearstory[data-theme="cinema"][data-screen="intro"] .ys-head .ys-page{visibility:visible;position:absolute;right:0;font-size:0;min-width:40px;gap:0;padding:0;color:#fff9e5}
+#yearstory[data-theme="cinema"] .ys-page svg{height:18px;width:18px}
+#yearstory[data-theme="cinema"] .ys-cover .ys-main{border-radius:50px;letter-spacing:.08em;min-height:clamp(38px,6cqh,51px);font-size:clamp(14px,4cqw,17px)}
+#yearstory[data-theme="cinema"] .ys-head .ys-play{font-size:12px;font-weight:500}
+#yearstory[data-theme="cinema"] .ys-cinema{font-size:12px;opacity:.86}
+#yearstory[data-theme="cinema"] .ys-foot span{color:#f4daab}
+#yearstory[data-theme="cinema"] .ys-foot button{font-weight:400;letter-spacing:.04em}
+#yearstory[data-theme="cinema"][data-screen="print"] .ys-track{display:none}
+#yearstory[data-theme="cinema"][data-screen="intro"] .ys-head .ys-play{visibility:visible;position:absolute;left:0;color:#fff7e6;text-shadow:0 1px 5px #001526}
+#yearstory[data-theme="cinema"][data-sky="light"] :is(.ys-head,.ys-head .ys-page,.ys-track){color:#122939;text-shadow:none}
+#yearstory[data-theme="cinema"][data-sky="light"] .ys-track span{background:#162e412b}
+#yearstory[data-theme="cinema"][data-screen="chapter"] .ys-head :is(.ys-page,.ys-play){min-height:42px}
+#yearstory[data-theme="cinema"] .ys-page:focus-visible{outline:2px solid currentColor}
+@media(max-height:650px){#yearstory[data-theme="cinema"] .ys-act .ys-main{min-height:36px}}
+#yearstory[data-theme="reel"] .ys-cover .ys-main{background:#ffb477;color:#1b1210}
+#yearstory .ys-foot span{letter-spacing:.11em}
+#yearstory[data-material]{--edge:7.4%}
+#yearstory[data-material] .ys-brand b{font-size:clamp(11px,3.05cqw,14px);letter-spacing:.045em}
+#yearstory[data-material] .ys-cover .ys-main{width:59%;font-weight:550;letter-spacing:.09em;box-shadow:0 7px 24px #11154c19}
+#yearstory[data-theme="vault"] .ys-main{background:linear-gradient(102deg,#242059,#5b419f);color:white}
+#yearstory .ys-brand{max-width:55%}.ys-play{margin-left:auto}
+#yearstory .ys-page{font-weight:550;font-size:clamp(11px,3.2cqw,14px);padding:0 4px 0 9px;margin-left:4px;gap:4px}
+.ys-page svg{width:15px;height:15px}
+#yearstory[data-theme="vault"] .ys-page{background:#fffd;border-radius:22px;padding:0 11px;min-height:32px;color:#522692;box-shadow:0 3px 12px #4021580c}
+#yearstory[data-theme="memory"] .ys-main{background:#ffb468;color:#211307;border-radius:7px}
+#yearstory[data-theme="form"] .ys-main{border-radius:3px}
+#yearstory[data-theme="trail"] .ys-main{border-radius:8px}
 </style></head><body>
-<main id="yearstory" aria-label="年度报告"><canvas aria-hidden="true"></canvas>
-<div class="ys-track" aria-hidden="true"></div><div class="ys-head"><div class="ys-brand"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 0v24M0 12h24M3.5 3.5l17 17m0-17-17 17"/></svg><b></b></div><button class="ys-play"></button></div>
+<main data-face="__TYPEFACE__" data-plates="__PLATES__" id="yearstory" aria-label="年度报告"><canvas aria-hidden="true"></canvas>
+<div class="ys-track" aria-hidden="true"></div><div class="ys-head"><div class="ys-brand"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 0v24M0 12h24M3.5 3.5l17 17m0-17-17 17"/></svg><b></b></div><button class="ys-play"></button><button class="ys-page" hidden><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 13V2m-4 4 4-4 4 4M5 9H3v8h14V9h-2"/></svg>分享本页</button></div>
 <div class="ys-foot" hidden><button class="ys-prev">上一页</button><span></span><button class="ys-next">下一页</button></div>
 <div class="ys-act ys-cover"><button class="ys-main">开启回顾</button><div class="ys-cinema"><button class="ys-freeze">暂停</button><span><i></i></span><em></em><button class="ys-skip">跳过片头</button></div></div>
 <div class="ys-act ys-final" hidden><div class="ys-choices"><button>主视觉</button><button>数据版</button></div><div class="ys-save"><button class="ys-replay">重看</button><button class="ys-main">保存海报</button></div></div>
