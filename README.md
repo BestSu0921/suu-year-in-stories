@@ -1,3 +1,5 @@
+**简体中文** | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
+
 # 年迹 · Year in Stories 2.4.0
 
 把几条记录、一段回忆或一份年度账单，做成能离线打开的手机竖屏网页。十款通用模板、两款运动专版和三份双面藏品示例，无需账号、接口或外部运行时脚本。
@@ -10,6 +12,13 @@
 <p align="center">
   <img src="examples/preview-styles.jpg" alt="同一份三行读书记录自动排出的三版封面" width="49%" />
   <img src="examples/preview-crystal.jpg" alt="紫晶收藏 3D 可旋转手办与合影" width="49%" />
+</p>
+<p align="center">
+  <a href="https://bestsu0921.github.io/suu-year-in-stories/examples/film.html">
+    <img src="examples/preview-film.gif" alt="68 秒互动年度电影高光片段，点击进入在线互动版" width="320" />
+  </a>
+  <br />
+  <sub><em>68 秒互动年度电影高光转场（点击上方动图直接打开在线互动版）</em></sub>
 </p>
 
 - [紫晶收藏](https://bestsu0921.github.io/suu-year-in-stories/examples/crystal.html)（[本地文件](examples/crystal.html)）　转动 3D 手办、击掌、收集杠铃片。8 组虚构档案，完整路线 8 幕。
