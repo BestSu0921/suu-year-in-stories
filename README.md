@@ -4,6 +4,14 @@
 
 **在线体验**　无需下载，直接打开 **[在线示例入口](https://bestsu0921.github.io/suu-year-in-stories/)** 体验全部 12 套模板与双面藏品；也可下载完整项目并解压，本地离线打开 [examples/index.html](examples/index.html)。
 
+<p align="center">
+  <img src="examples/preview-posters.jpg" alt="十款通用模板单页与分享海报预览" width="100%" />
+</p>
+<p align="center">
+  <img src="examples/preview-styles.jpg" alt="同一份三行读书记录自动排出的三版封面" width="49%" />
+  <img src="examples/preview-crystal.jpg" alt="紫晶收藏 3D 可旋转手办与合影" width="49%" />
+</p>
+
 - [紫晶收藏](https://bestsu0921.github.io/suu-year-in-stories/examples/crystal.html)（[本地文件](examples/crystal.html)）　转动 3D 手办、击掌、收集杠铃片。8 组虚构档案，完整路线 8 幕。
 - [把坚持铸成光](https://bestsu0921.github.io/suu-year-in-stories/examples/film.html)（[本地文件](examples/film.html)）　点右上角连播，完整路线 10 章、68 秒。6 组虚构档案，可另行导出无声 MP4。
 - [选样与编辑器](https://bestsu0921.github.io/suu-year-in-stories/examples/studio.html)（[本地文件](examples/studio.html)）　十款通用模板支持同一材料比稿与导出，两款运动专版可在「换档案」中编辑和下载。
