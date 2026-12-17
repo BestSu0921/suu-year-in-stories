@@ -6,6 +6,10 @@
 
 **在线体验**　无需下载，直接打开 **[在线示例入口](https://bestsu0921.github.io/suu-year-in-stories/)** 体验全部 12 套模板与双面藏品；也可下载完整项目并解压，本地离线打开 [examples/index.html](examples/index.html)。
 
+
+https://github.com/user-attachments/assets/0dbe9fe2-9c9f-466a-a84d-d0b587b28cb7
+
+
 <p align="center">
   <img src="examples/preview-posters.jpg" alt="十款通用模板单页与分享海报预览" width="100%" />
 </p>
