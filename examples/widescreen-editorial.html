@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026，把复杂留给系统 · 见山科技 2026</title>
+<style>
+  :root {
+    --bg: #080A0E;
+    --surface: #11151C;
+    --border: rgba(244, 240, 232, 0.11);
+    --text: #F4F1EA;
+    --muted: rgba(244, 241, 234, 0.64);
+    --paper: #F5F2EB;
+    --paper-card: #FFFFFF;
+    --paper-ink: #111419;
+    --paper-muted: rgba(17, 20, 25, 0.64);
+    --paper-border: rgba(17, 20, 25, 0.11);
+    --accent: #E85D2A;
+    --teal: #2AB5A8;
+    --teal-dark: #145D56;
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --font-num: "DIN Alternate", "Bahnschrift", "PingFang SC", sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --ease: cubic-bezier(0.19, 1, 0.22, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+  body { overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 58px; z-index: 60;
+    background: rgba(8, 10, 14, 0.8); backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 max(32px, calc(50vw - 720px)) 0 max(88px, calc(50vw - 720px));
+  }
+  .topbar-brand { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; }
+  .topbar-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .topbar-center { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+  .topbar-center strong { color: var(--text); }
+  .topbar-actions { display: flex; gap: 10px; }
+  .t-btn {
+    padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.05); color: var(--text); font-size: 13px; cursor: pointer;
+    transition: all .2s; font-family: var(--font-sans);
+  }
+  .t-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #scrollProgress {
+    position: fixed; top: 58px; left: 0; height: 2px; width: 0%; z-index: 61;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+  }
+  .rail {
+    position: fixed; left: max(18px, calc(50vw - 800px)); top: 50%; transform: translateY(-50%); z-index: 55;
+    display: flex; flex-direction: column; gap: 6px; padding: 12px 8px; border-radius: 999px;
+    background: rgba(14, 18, 25, 0.78); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .rail-item {
+    position: relative; width: 22px; height: 14px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: 0; background: none;
+  }
+  .rail-bar { width: 6px; height: 6px; border-radius: 99px; background: rgba(244,241,234,0.3); transition: all .25s var(--ease); }
+  .rail-item:hover .rail-bar { width: 14px; background: var(--text); }
+  .rail-item.active .rail-bar { width: 16px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .rail-tip {
+    position: absolute; left: 34px; top: 50%; transform: translateY(-50%) translateX(-6px);
+    white-space: nowrap; padding: 6px 12px; border-radius: 8px;
+    background: #141923; border: 1px solid rgba(255,255,255,0.14); color: #F4F1EA; font-size: 12.5px;
+    pointer-events: none; opacity: 0; transition: all .2s var(--ease);
+  }
+  .rail-item:hover .rail-tip { opacity: 1; transform: translateY(-50%) translateX(0); }
+  .chapter {
+    position: relative; min-height: 86vh; padding: 112px 80px 96px 112px;
+    display: flex; align-items: center; justify-content: center;
+    border-bottom: 1px solid rgba(255,255,255,0.06); overflow: hidden;
+  }
+  .chapter.light { background: var(--paper); color: var(--paper-ink); border-bottom-color: var(--paper-border); }
+  .chapter.dark { background: var(--bg); color: var(--text); }
+  .chapter-inner { position: relative; z-index: 2; width: 100%; max-width: 1440px; }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .75s var(--ease), transform .8s var(--ease); }
+  .chapter.in-view .reveal { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+  .ch-kicker {
+    display: inline-flex; align-items: center; gap: 12px; font-family: var(--font-mono);
+    font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px;
+  }
+  .chapter.light .ch-kicker { color: var(--teal-dark); }
+  .ch-kicker::before { content: ""; width: 24px; height: 1.5px; background: currentColor; }
+  .ch-title { font-size: clamp(34px, 3.4vw, 54px); font-weight: 700; line-height: 1.15; letter-spacing: -.025em; max-width: 1020px; }
+  .ch-lead { font-size: 19px; line-height: 1.68; max-width: 880px; margin-top: 16px; color: var(--muted); }
+  .chapter.light .ch-lead { color: var(--paper-muted); }
+  .hero-num { font-family: var(--font-num); font-weight: 800; font-size: clamp(64px, 7vw, 118px); line-height: .96; letter-spacing: -.03em; color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 20px; margin-top: 34px; }
+  .card {
+    position: relative; padding: 26px 28px; border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    transition: border-color .25s, transform .25s;
+  }
+  .chapter.light .card { background: var(--paper-card); border-color: var(--paper-border); }
+  .card:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); transform: translateY(-2px); }
+  .card::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%);
+    transition: opacity .25s;
+  }
+  .card:hover::after { opacity: 1; }
+  .card-tag { font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; margin-bottom: 10px; }
+  .chapter.light .card-tag { color: var(--teal-dark); }
+  .card-val { font-family: var(--font-num); font-size: 36px; font-weight: 800; margin: 6px 0 8px; }
+  .card h3 { font-size: 20px; margin-bottom: 8px; }
+  .card p { font-size: 15.5px; line-height: 1.66; color: var(--muted); }
+  .chapter.light .card p { color: var(--paper-muted); }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; margin-top: 28px; }
+  .bars { display: flex; flex-direction: column; gap: 16px; margin-top: 32px; }
+  .bar-row { display: grid; grid-template-columns: 160px 1fr 130px; gap: 18px; align-items: center; }
+  .bar-track { height: 12px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+  .chapter.light .bar-track { background: rgba(17,20,25,0.1); }
+  .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--teal)); width: var(--pct, 50%); }
+  .bar-note { grid-column: 2 / 4; font-size: 14px; color: var(--muted); margin-top: -10px; }
+  .chapter.light .bar-note { color: var(--paper-muted); }
+  .tl { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 20px; margin-top: 36px; }
+  .tl-item { border-top: 2px solid var(--accent); padding-top: 18px; }
+  .tl-date { font-family: var(--font-mono); font-size: 22px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+  .ch-foot {
+    margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 13.5px; color: var(--muted);
+  }
+  .chapter.light .ch-foot { border-top-color: var(--paper-border); color: var(--paper-muted); }
+  .read-btn {
+    padding: 6px 14px; border-radius: 999px; border: 1px solid currentColor;
+    background: none; color: inherit; font-size: 13px; cursor: pointer; opacity: .82;
+  }
+  .read-btn:hover { opacity: 1; }
+  .cta {
+    display: inline-flex; align-items: center; gap: 10px; margin-top: 26px;
+    padding: 12px 24px; border-radius: 999px; border: 0; cursor: pointer;
+    background: var(--accent); color: #fff; font-size: 15px; font-weight: 700;
+  }
+  dialog {
+    background: #10141ef7; color: #f4f1ea; border: 1px solid rgba(255,255,255,0.16); border-radius: 18px;
+    width: min(86vw, 920px); max-height: 82vh; padding: 28px 32px; margin: auto; overflow: auto;
+  }
+  dialog::backdrop { background: rgba(4, 6, 12, 0.78); backdrop-filter: blur(10px); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 14px; margin-bottom: 18px; }
+  #dlgBody p { margin: 12px 0; font-size: 16.5px; line-height: 1.85; color: #e6e3dc; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-brand"><span class="topbar-dot"></span><span id="brandText"></span></div>
+  <div class="topbar-center"><strong id="curIdx">01</strong> / <span id="totIdx">01</span> · <span id="curTitle"></span></div>
+  <div class="topbar-actions">
+    <button class="t-btn" id="jumpTop">回到顶部</button>
+    <button class="t-btn" id="exportBtn">导出 1920×1080 海报</button>
+  </div>
+</header>
+<div id="scrollProgress"></div>
+<nav class="rail" id="rail" aria-label="章节导航"></nav>
+<main id="main"></main>
+<dialog id="dlg"><div class="dlg-head"><h3 id="dlgTitle"></h3><button class="t-btn" id="dlgClose">关闭</button></div><div id="dlgBody"></div></dialog>
+<script>
+const DATA = {"example":true,"public":false,"year":"2026","brand":"见山科技","title":"2026，把复杂留给系统","subtitle":"产品与工程团队 · 年度工作总结","period":"2026.01 — 2026.12","theme":"editorial","accent":"#E85D2A","ending":"把确定性留给业务，把效率留给每一位同事。","posterStats":[{"value":"10 章","label":"年度全景"},{"value":"1.84 亿","label":"平台服务流水"},{"value":"862 家","label":"在营合作门店"},{"value":"99.96%","label":"核心链路可用性"},{"value":"4 条","label":"明年建设主线"}],"chapters":[{"id":"cover","kind":"cover","shortTitle":"年度开篇","eyebrow":"01 / 2026 年度总结","title":"把复杂留给系统，把顺手还给人","lead":"这一年，我们一边稳住千万级日常交易与门店流转，一边从零搭起新业务线与自动化工程底座。","hero":null,"items":[{"label":"年度服务流水","value":"1.84 亿","note":"同比增长 24.6%"},{"label":"覆盖门店网络","value":"862 家","note":"全年净增 118 家"},{"label":"客户端与工具版本","value":"42 个","note":"全端按期交付"},{"label":"自动化验证用例","value":"12,480 条","note":"线上零重大事故"}],"footnote":"示例数据 · 见山科技 2026 年 1 月至 11 月虚构汇总","details":["2026 年，见山科技产品与工程团队围绕门店效率、交易稳态与智能化工具四条主线持续交付。","全年共完成 10 项年度里程碑，覆盖核心交易、城市扩张、移动协同、AI 辅助与质量运维防线。"],"tone":"night","share":true},{"id":"growth","kind":"hero-metric","shortTitle":"交易增长","eyebrow":"02 / 核心交易引擎","title":"稳稳接住每一波高峰流量","lead":"订单、券包与库存防超发链路完成分层重构，大促峰值零拥堵。","hero":{"value":"1.84","unit":"亿元","delta":"+24.6%","label":"全年服务流水（较上年净增 3,630 万元）"},"items":[{"label":"春季上新","value":"2,420","unit":"万元","note":"3 月首轮大促平稳收官"},{"label":"年中大促","value":"3,680","unit":"万元","note":"自动带券下单率 94%"},{"label":"秋季峰会","value":"4,950","unit":"万元","note":"单月创历史新高"}],"footnote":"统计周期：2026 年 1 月 1 日至 11 月 30 日（示例数据）","details":["交易中心将库存扣减与补偿任务彻底异步解耦，高峰期接口 P99 响应稳定在 85 毫秒以内。","三次大型促销均未出现超卖或对账延迟，结算团队月底关账耗时缩短了一半。"],"tone":"warm","share":true},{"id":"cities","kind":"comparison","shortTitle":"城市版图","eyebrow":"03 / 区域扩张","title":"五座城市，862 家门店连成一张网","lead":"首次落地西南大区，标准化开店模板让新店筹备周期从 3 周压缩到 5 天。","hero":null,"items":[{"label":"华东大区","value":340,"display":"340 家","note":"主力成熟市场，复购率领跑"},{"label":"华南大区","value":215,"display":"215 家","note":"全年新增 42 家门店"},{"label":"华中大区","value":148,"display":"148 家","note":"标准化巡检全覆盖"},{"label":"西南新区","value":96,"display":"96 家","note":"2026 年首次进入，开业即稳态","highlight":true},{"label":"华北大区","value":63,"display":"63 家","note":"旗舰样板店顺利投入运营"}],"footnote":"截至 2026 年 11 月 30 日在营合作门店分布（示例数据）","details":["针对新城市落地，团队沉淀了「门店开户、权限模板、设备预绑定、试营业巡检」四步一键交付包。","跨城调拨的店员与运营人员按日切分归属规则，月底薪资与绩效自动核对无须人工干预。"],"tone":"cool","share":true},{"id":"launch","kind":"timeline","shortTitle":"新品从零到一","eyebrow":"04 / 闪电战","title":"14 周跑通全新轻量门店系统","lead":"从第一行架构代码到首批 30 家门店正式营业，前后端、硬件与测试同步咬合。","hero":null,"items":[{"title":"需求冻结与建模","value":"48 张表","date":"03.10","note":"梳理核心会员、预约与核销实体"},{"title":"基础服务联调","value":"142 接口","date":"04.08","note":"完成权限、商品与设备网关接入"},{"title":"首店灰测演练","value":"1,620 用例","date":"05.12","note":"全链路压测并关闭全部高优缺陷"},{"title":"30 家门店同步开业","value":"零延期","date":"06.18","note":"首周扫码核销成功率 99.92%"}],"footnote":"见山轻量门店项目 2026 年上半年里程碑（示例数据）","details":["过去新业态需要独立复制整套后台，本次直接复用统一账号、权限中心与消息网关。","现场设备异常自动告警并支持离线兜底核销，开业首月客诉率保持在万分之二以下。"],"tone":"vivid","share":true},{"id":"workflow","kind":"matrix","shortTitle":"把表单变短","eyebrow":"05 / 体验精修","title":"填一次表，从 7 步减到 3 步","lead":"深入一线门店跟岗后，团队集中消除了 1,248 条高频操作摩擦。","hero":null,"items":[{"title":"重复信息只填一次","value":"486 条","tag":"操作体验","desc":"跨页自动带出地址与联系人，高频入口前移到首屏。"},{"title":"断网先存本地草稿","value":"356 条","tag":"弱网兜底","desc":"地下室与展会现场断网不丢单，恢复网络自动补传。"},{"title":"旧款机型流畅上传","value":"269 条","tag":"设备兼容","desc":"前端图片压缩与断点续传，大幅降低门店拍照超时。"},{"title":"高频单据全键盘提交","value":"137 条","tag":"键盘效率","desc":"前台收银与排班录入支持快捷键连录，单笔快 40%。"}],"footnote":"2026 年 1–11 月门店反馈闭环统计（示例数据）","details":["团队建立了双周门店回访机制，把一线最耗时的重复点击拆解成可量化的交互改进清单。","全部 1,248 条有效反馈按优先级在 4 个季度内完成闭环，店员满意度调研提升 19 个百分点。"],"tone":"paper","share":true},{"id":"ai-guard","kind":"hero-metric","shortTitle":"AI 质量护栏","eyebrow":"06 / 智能落地","title":"38.6 万次 AI 预检，把差错拦在发出前","lead":"每一份面向客户的配置单与服务方案，在交付前自动完成规则与合规复核。","hero":{"value":"38.6","unit":"万次","delta":"拦截 6.8%","label":"全年 AI 自动预检总次数（精准拦下 26,248 次异常）"},"items":[{"label":"自动放行","value":"93.2%","unit":"","note":"常规单据平均 1.4 秒通过"},{"label":"风险拦截","value":"26,248","unit":"次","note":"价格错配、缺项与越权自动预警"},{"label":"人工复核减负","value":"-64%","unit":"","note":"审核专员聚焦高复杂例外单"}],"footnote":"智能预检引擎 2026 年 4 月上线至 11 月底累计运行记录（示例数据）","details":["系统结合确定性规则引擎与大模型语义校验，先跑毫秒级硬规则，再对自然语言备注做风险识别。","所有拦截记录均带明确定位与改写建议，门店同学一次就能改对，不再反复退单。"],"tone":"cool","share":true},{"id":"platforms","kind":"comparison","shortTitle":"多端齐发","eyebrow":"07 / 客户端与工具","title":"一次建设，多端同步交付 42 个版本","lead":"共享组件库与统一发布流水线落地，让手机、平板与桌面端告别重复造轮子。","hero":null,"items":[{"label":"商家工作台 App","value":18,"display":"18 个版本","note":"全年按期发版，崩溃率 \u003c 0.04%","highlight":true},{"label":"门店平板端","value":11,"display":"11 个版本","note":"大屏排班与现场签收一体化"},{"label":"轻量小程序","value":8,"display":"8 个版本","note":"首屏加载提速 38%"},{"label":"内部效率工具","value":5,"display":"5 个版本","note":"统一登录接入 6 套内部系统"}],"footnote":"2026 年 1–11 月全端发版统计（示例数据）","details":["公共 UI 规范与状态管理收口到共享仓库后，新功能从单端复制到多端的平均工期缩短了一半。","自动化构建与灰度分发覆盖全部客户端，单次版本打包时间从 22 分钟降到 4 分钟。"],"tone":"night","share":true},{"id":"reliability","kind":"matrix","shortTitle":"质量与运维","eyebrow":"08 / 稳态防线","title":"12,480 条用例与 99.96% 核心可用性","lead":"上线前用自动化把核心链路跑透，上线后用可观测体系把隐患挡在故障之前。","hero":null,"items":[{"title":"回归测试自动化","value":"12,480 条","tag":"质量保障","desc":"核心交易与核销场景实现每日夜间自动回归，缺陷修复率 96.4%。"},{"title":"系统漏洞闭环修复","value":"412 个","tag":"安全加固","desc":"常态化依赖巡检与边界扫描，中高危漏洞 48 小时内闭环。"},{"title":"全链路日志与指标","value":"99.96%","tag":"可观测性","desc":"告警收敛降噪 72%，核心异常平均 3 分钟定位到具体服务。"},{"title":"资源弹性缩容","value":"-28%","tag":"成本优化","desc":"闲时计算资源按负载自动回收，全年节省云基础设施支出近三成。"}],"footnote":"2026 年 1–11 月质量工程与基础设施运维记录（示例数据）","details":["所有高风险变更推行发布清单与一键回滚演练，全年未发生影响门店营业的 P0 级事故。","日志检索与埋点查询迁入列式存储引擎后，大促复盘报表从小时级出数变成秒级响应。"],"tone":"warm","share":true},{"id":"review","kind":"matrix","shortTitle":"内部复盘","eyebrow":"09 / 客观自省","title":"增长背后，仍有三道必须啃下的硬骨头","lead":"不回避短板，把今年暴露的架构与协同债务直接写进明年的改造清单。","hero":null,"items":[{"title":"老模块双栈维护成本高","value":"3 套旧库","tag":"历史包袱","desc":"部分早期活动仍沿用旧版脚本，跨表联动需要人工核对。"},{"title":"拉新渠道链路尚未贯通","value":"缺口项","tag":"数据归因","desc":"线下扫码到线上转化的跨端追踪仍存在断点，影响精准复盘。"},{"title":"突发热点压测覆盖不足","value":"待补齐","tag":"容量预演","desc":"常规大促稳态已达标，但临时爆款活动的秒级扩容仍需常态化演练。"}],"footnote":"内部工程架构复盘记录 · 仅供团队内部查阅（示例数据）","details":["本章节仅面向内部复盘沟通，对外公开导出时会自动剔除，确保外发材料边界清晰。","上述三项短板已全部拆解为 2027 年一季度的专项治理任务，并明确了验收节点。"],"tone":"paper","share":false},{"id":"roadmap","kind":"closing","shortTitle":"2027 蓝图","eyebrow":"10 / 面向 2027","title":"让每一次经验，沉淀为可复用的能力","lead":"明年不再靠临时加班扛峰值，而是靠中台、自助工具与自动化把效率变成日常。","hero":null,"items":[{"title":"活动与权益中台化","tag":"01","desc":"统一规则引擎与标准数据模型，新活动配置上线从按周缩到按天。"},{"title":"全链路归因与自助看板","tag":"02","desc":"打通拉新、到店与复购数据，让业务同事自助查数不再排队提单。"},{"title":"AI 深度融入研发测试","tag":"03","desc":"推动一半以上常规回归用例由 AI 辅助生成，代码复核与发布更轻盈。"},{"title":"老系统分批平滑退役","tag":"04","desc":"按季度清空历史双栈模块，把团队精力彻底释放到新业务创新上。"}],"footnote":"见山科技 · 2027 年度产品与工程规划（示例数据）","details":["2027 年我们将坚持「复用优先、数据闭环、自动护航」三条原则，持续把确定性留给业务，把效率留给每一位同事。"],"tone":"night","share":true}]};
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = String(text);
+  return n;
+}
+if (DATA.accent) document.documentElement.style.setProperty('--accent', DATA.accent);
+$('#brandText').textContent = `${DATA.brand} · ${DATA.year} 年度总结`;
+$('#totIdx').textContent = pad(DATA.chapters.length);
+
+const main = $('#main'), rail = $('#rail'), dlg = $('#dlg');
+const sections = DATA.chapters.map((ch, i) => {
+  const isLight = ch.tone === 'paper';
+  const sec = el('section', 'chapter ' + (isLight ? 'light' : 'dark'));
+  sec.id = 'ch-' + ch.id;
+  sec.dataset.index = String(i);
+  const inner = el('div', 'chapter-inner reveal');
+  inner.append(el('div', 'ch-kicker', ch.eyebrow || pad(i + 1)), el('h2', 'ch-title', ch.title));
+  if (ch.lead) inner.append(el('p', 'ch-lead', ch.lead));
+
+  if (ch.kind === 'hero-metric') {
+    const sp = el('div', 'split');
+    const left = el('div');
+    if (ch.hero) {
+      left.append(el('div', 'hero-num', `${ch.hero.value || ''}${ch.hero.unit || ''}`));
+      if (ch.hero.delta) left.append(el('div', 'ch-kicker', ch.hero.delta));
+      if (ch.hero.label) left.append(el('p', 'ch-lead', ch.hero.label));
+    }
+    const right = el('div', 'grid'); right.style.setProperty('--cols', 1); right.style.marginTop = '0';
+    (ch.items || []).forEach(it => {
+      const c = el('div', 'card');
+      c.append(el('div', 'card-tag', it.label || it.title || ''), el('div', 'card-val', `${it.value ?? ''}${it.unit ? ' ' + it.unit : ''}`), el('p', '', it.note || it.desc || ''));
+      right.append(c);
+    });
+    sp.append(left, right); inner.append(sp);
+  } else if (ch.kind === 'comparison') {
+    const bars = el('div', 'bars');
+    const vals = (ch.items || []).map(it => typeof it.value === 'number' ? it.value : parseFloat(String(it.value || 0)) || 1);
+    const maxV = Math.max(1, ...vals);
+    (ch.items || []).forEach((it, j) => {
+      const row = el('div', 'bar-row');
+      const track = el('div', 'bar-track'), fill = el('div', 'bar-fill');
+      fill.style.setProperty('--pct', Math.max(8, Math.round((vals[j] / maxV) * 100)) + '%');
+      track.append(fill);
+      row.append(el('strong', '', it.label || it.title || ''), track, el('span', '', it.display || String(it.value ?? '')));
+      if (it.note || it.desc) row.append(el('div', 'bar-note', it.note || it.desc));
+      bars.append(row);
+    });
+    inner.append(bars);
+  } else if (ch.kind === 'timeline') {
+    const tl = el('div', 'tl');
+    const list = ch.items || [];
+    tl.style.setProperty('--cols', Math.min(4, Math.max(2, list.length)));
+    list.forEach(it => {
+      const item = el('div', 'tl-item');
+      item.append(el('div', 'tl-date', it.date || it.tag || ''), el('h3', '', it.title || it.label || ''), el('p', 'ch-lead', `${it.value ? it.value + ' · ' : ''}${it.note || it.desc || ''}`));
+      tl.append(item);
+    });
+    inner.append(tl);
+  } else {
+    const list = ch.items || [];
+    if (list.length) {
+      const g = el('div', 'grid');
+      g.style.setProperty('--cols', ch.kind === 'cover' ? Math.min(4, list.length) : (list.length <= 3 ? list.length : 2));
+      list.forEach(it => {
+        const c = el('div', 'card');
+        if (it.tag) c.append(el('div', 'card-tag', it.tag));
+        if (it.title || it.label) c.append(el('h3', '', it.title || it.label));
+        if (it.value !== undefined || it.display) c.append(el('div', 'card-val', it.display || String(it.value)));
+        if (it.desc || it.note) c.append(el('p', '', it.desc || it.note));
+        g.append(c);
+      });
+      inner.append(g);
+    }
+    if (ch.kind === 'closing') {
+      if (DATA.ending) { const p = el('p', 'ch-lead', DATA.ending); p.style.marginTop = '24px'; inner.append(p); }
+      const btn = el('button', 'cta', '下载 1920×1080 纪念海报');
+      btn.onclick = exportPoster;
+      inner.append(btn);
+    }
+  }
+
+  const foot = el('div', 'ch-foot');
+  foot.append(el('span', '', ch.footnote || `${DATA.brand} · ${DATA.period}`));
+  const rb = el('button', 'read-btn', '章内详读');
+  rb.onclick = () => openDetail(ch, i);
+  foot.append(rb);
+  inner.append(foot);
+  sec.append(inner);
+  main.append(sec);
+
+  const ri = el('button', 'rail-item');
+  ri.setAttribute('aria-label', `${pad(i + 1)} ${ch.shortTitle}`);
+  ri.append(el('span', 'rail-bar'), el('span', 'rail-tip', `${pad(i + 1)} · ${ch.shortTitle}`));
+  ri.onclick = () => sec.scrollIntoView({ behavior: 'smooth' });
+  rail.append(ri);
+  return sec;
+});
+
+function openDetail(ch, i) {
+  $('#dlgTitle').textContent = `${pad(i + 1)} · ${ch.title}`;
+  const b = $('#dlgBody'); b.replaceChildren();
+  (ch.details && ch.details.length ? ch.details : [ch.lead || ch.title]).forEach(line => b.append(el('p', '', line)));
+  dlg.showModal();
+}
+$('#dlgClose').onclick = () => dlg.close();
+dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+
+let activeIdx = 0;
+function setActive(i) {
+  activeIdx = i;
+  $('#curIdx').textContent = pad(i + 1);
+  $('#curTitle').textContent = DATA.chapters[i].shortTitle;
+  [...rail.children].forEach((b, k) => b.classList.toggle('active', k === i));
+}
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) {
+      en.target.classList.add('in-view');
+      if (en.intersectionRatio > .35) setActive(+en.target.dataset.index);
+    }
+  });
+}, { threshold: [.15, .45] });
+sections.forEach(s => io.observe(s));
+sections[0].classList.add('in-view');
+setActive(0);
+
+addEventListener('scroll', () => {
+  const maxS = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  $('#scrollProgress').style.width = Math.min(100, (scrollY / maxS) * 100) + '%';
+}, { passive: true });
+addEventListener('pointermove', e => {
+  const card = e.target.closest && e.target.closest('.card');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+});
+addEventListener('keydown', e => {
+  if (dlg.open || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'j' || k === 'arrowdown') { e.preventDefault(); const n = Math.min(sections.length - 1, activeIdx + 1); sections[n].scrollIntoView({ behavior: 'smooth' }); }
+  if (k === 'k' || k === 'arrowup') { e.preventDefault(); const n = Math.max(0, activeIdx - 1); sections[n].scrollIntoView({ behavior: 'smooth' }); }
+});
+$('#jumpTop').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+function exportPoster() {
+  const c = document.createElement('canvas'); c.width = 1920; c.height = 1080;
+  const g = c.getContext('2d');
+  g.fillStyle = '#080A0E'; g.fillRect(0, 0, 1920, 1080);
+  g.fillStyle = DATA.accent || '#E85D2A'; g.fillRect(110, 120, 72, 6);
+  g.fillStyle = '#F4F1EA'; g.font = '600 28px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText(`${DATA.brand} · ${DATA.year} 年度回顾`, 110, 180);
+  g.font = 'bold 78px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText(DATA.title.slice(0, 18), 110, 360);
+  g.fillStyle = 'rgba(244,241,234,0.72)'; g.font = '32px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText((DATA.ending || DATA.subtitle || '').slice(0, 34), 110, 456);
+  const stats = DATA.posterStats && DATA.posterStats.length ? DATA.posterStats : [{ value: `${DATA.chapters.length} 章`, label: '年度全景' }];
+  const step = 1700 / Math.max(1, stats.length);
+  stats.forEach((st, idx) => {
+    g.fillStyle = DATA.accent || '#E85D2A'; g.font = 'bold 52px "DIN Alternate","Microsoft YaHei",sans-serif';
+    g.fillText(st.value, 110 + step * idx, 886);
+    g.fillStyle = '#F4F1EA'; g.font = '24px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText(st.label, 110 + step * idx, 942);
+  });
+  c.toBlob(blob => {
+    if (!blob) return;
+    const a = document.createElement('a'); a.download = `${DATA.brand}-${DATA.year}-长卷纪念海报.png`;
+    a.href = URL.createObjectURL(blob); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+  });
+}
+$('#exportBtn').onclick = exportPoster;
+</script>
+</body>
+</html>

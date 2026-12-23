@@ -1,8 +1,8 @@
 **简体中文** | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-# 年迹 · Year in Stories 2.4.0
+# 年迹 · Year in Stories 2.5.0
 
-把几条记录、一段回忆或一份年度账单，做成能离线打开的手机竖屏网页。包含 **10 套通用模板**、**2 套运动专版**（68 秒互动电影与 3D 可旋转手办）和 **3 份双面 3D 藏品**，无需账号、接口或外部运行时脚本。
+把几条记录、一段回忆或一份年度账单，做成能离线打开的手机竖屏网页或 PC 宽屏汇报。包含 **10 套手机通用模板**、**4 套 PC 宽屏补充模板**（电影运镜 / 浮光 / 破风 / 官网长卷）、**2 套运动专版**（68 秒互动电影与 3D 可旋转手办）和 **3 份双面 3D 藏品**，无需账号、接口或外部运行时脚本。
 
 > **立即体验：** **[打开在线示例入口 →](https://bestsu0921.github.io/suu-year-in-stories/)**　｜　也可下载完整项目解压后本地离线打开 [examples/index.html](examples/index.html)
 
@@ -28,6 +28,7 @@ https://github.com/user-attachments/assets/0dbe9fe2-9c9f-466a-a84d-d0b587b28cb7
 
 | 示例 | 亮点与交互 | 入口 |
 | --- | --- | --- |
+| **PC 宽屏展厅（4 套）** | 电影运镜 / 浮光 / 破风 / 官网长卷，适配 16:9 与 21:9 超宽屏、倍速连播与纯陈述校验 | [在线体验](https://bestsu0921.github.io/suu-year-in-stories/examples/widescreen.html) · [本地](examples/widescreen.html) |
 | **紫晶收藏** | 360° 转动 3D 手办、击掌合影、收集杠铃片（8 组档案，最多 8 幕） | [在线体验](https://bestsu0921.github.io/suu-year-in-stories/examples/crystal.html) · [本地](examples/crystal.html) |
 | **把坚持铸成光** | 10 章 68 秒互动电影，支持稀疏档案自动分支与无声 MP4 导出 | [在线体验](https://bestsu0921.github.io/suu-year-in-stories/examples/film.html) · [本地](examples/film.html) |
 | **选样与编辑器** | 10 款通用模板同一材料比稿、即时编辑、导出单文件 H5 与海报 | [在线体验](https://bestsu0921.github.io/suu-year-in-stories/examples/studio.html) · [本地](examples/studio.html) |
@@ -53,6 +54,8 @@ npx skills add BestSu0921/suu-year-in-stories
 Python 3.9+，构建只用标准库。在解压后的目录中运行。
 
 ```sh
+python scripts/widescreen.py assets/widescreen/company-pc.json --theme all -o out/pc-gallery.html
+python scripts/widescreen.py assets/widescreen/company-pc.json --theme cinema --public -o out/pc-public.html
 python scripts/keepsake.py assets/records/reading.json -o out/book.html
 python scripts/keepsake.py assets/records/reading.json --public --max-kib 96 -o out/public.html
 python scripts/build.py assets/samples/travel.json --theme breeze -o out/trip.html

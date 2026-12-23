@@ -1,6 +1,6 @@
 [简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | **한국어**
 
-# 年迹 · Year in Stories (`suu-year-in-stories`) · v2.4.0
+# 年迹 · Year in Stories (`suu-year-in-stories`) · v2.5.0
 
 몇 줄의 메모, 소중한 순간, 혹은 연간 데이터를 오프라인에서도 바로 열리는 모바일 인터랙티브 연말 리포트 H5로 만들어 주는 AI Agent Skill입니다. **범용 템플릿 10종**, **피트니스 특화 에디션 2종**(68초 인터랙티브 필름 · 360° 회전 3D 피규어), **양면 3D 컬렉션 3종**을 포함하며 계정, 백엔드, 외부 스크립트가 전혀 필요 없습니다.
 
@@ -28,6 +28,7 @@ https://github.com/user-attachments/assets/0dbe9fe2-9c9f-466a-a84d-d0b587b28cb7
 
 | 데모 | 주요 기능 | 링크 |
 | --- | --- | --- |
+| **PC 와이드스크린 4종** | Cinema / Luminous / Kinetic / Editorial (16:9 & 21:9 울트라와이드 · 배속 재생) | [체험](https://bestsu0921.github.io/suu-year-in-stories/examples/widescreen.html) · [로컬](examples/widescreen.html) |
 | **크리스탈 컬렉션** | 360° 회전 3D 피규어, 하이파이브, 원판 수집과 기념 포스터 (최대 8막) | [체험](https://bestsu0921.github.io/suu-year-in-stories/examples/crystal.html) · [로컬](examples/crystal.html) |
 | **68초 인터랙티브 필름** | 기록량에 따른 자동 분기(68초 / 40초 / 12초) 및 무음 MP4 내보내기 | [체험](https://bestsu0921.github.io/suu-year-in-stories/examples/film.html) · [로컬](examples/film.html) |
 | **스튜디오 & 편집기** | 동일 데이터 3안 비교, 즉시 편집, 오프라인 단일 H5·포스터 내보내기 | [체험](https://bestsu0921.github.io/suu-year-in-stories/examples/studio.html) · [로컬](examples/studio.html) |

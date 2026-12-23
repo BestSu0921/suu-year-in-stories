@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026，把复杂留给系统 · 见山科技 2026</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --k:#090B10;--l:#C8FF2E;--o:#FF4D1A;--b:#2962FF;--w:#F7F6F2;--g:#0D4A43;
+  --bg:var(--k);--fg:var(--w);--ac:var(--l);--alt:var(--k);
+  --rule:color-mix(in srgb,currentColor 24%,transparent);
+  --heavy:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --num:Impact,"Arial Black","DIN Alternate",sans-serif;
+  --scale:1;--pad:0px;
+}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font:500 20px/1.55 var(--heavy);-webkit-font-smoothing:antialiased;transition:background-color .42s cubic-bezier(.22,1,.36,1),color .3s ease}
+button{color:inherit;border:0;background:none;cursor:pointer;padding:0;font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:background-color .16s,color .16s,transform .18s}
+button:hover{transform:scale(1.03)}button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+button:disabled{opacity:.32;pointer-events:none}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+svg{display:block;width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#field,#sweep{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sweep{z-index:3;display:none;background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--ac) 22%,transparent) 42%,color-mix(in srgb,var(--fg) 10%,transparent) 58%,transparent 100%);transform:skew(-18deg);left:-25%;width:150%;opacity:.85}
+#sweep.go{display:block;animation:cut .36s cubic-bezier(.25,.8,.25,1) both}
+@keyframes cut{0%{transform:translateX(-95%) skew(-18deg);opacity:0}40%{opacity:.85}100%{transform:translateX(100%) skew(-18deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#sweep.go{animation:none!important;display:none!important}body{transition:none}}
+#board{width:1600px;height:900px;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--scale));transform-origin:center}
+header,footer{position:absolute;left:54px;right:54px;display:flex;align-items:center;z-index:2}
+header{top:calc(36px - var(--pad));height:56px}
+#track{position:absolute;display:flex;gap:6px;left:0;right:0;top:-30px}
+#track button{height:24px;flex:1;position:relative}
+#track button:before,#track i{content:"";position:absolute;inset:10px 0 10px;border-radius:4px;background:currentColor;opacity:.22}
+#track i{background:var(--ac);opacity:1;transform-origin:left;transform:scaleX(0)}
+#track .past i{transform:scaleX(1);background:currentColor}
+#track [aria-current] i{transform:scaleX(1)}
+.brand,.tools,.row,.paging{display:flex;align-items:center}
+.brand{font-size:23px;font-weight:900;gap:14px}
+.logo{display:inline-block;width:42px;height:26px;background:var(--ac);clip-path:polygon(0 100%,34% 0,51% 0,18% 100%,26% 100%,60% 0,78% 0,44% 100%,52% 100%,86% 0,100% 0,70% 100%)}
+.brand small{font:700 16px var(--heavy);letter-spacing:1px;border-left:1px solid var(--rule);padding-left:16px}
+.tools{margin-left:auto;gap:12px;font-weight:700;font-size:16px}
+.tools button{padding:0 14px;height:42px;border-radius:22px;border:1px solid var(--rule)}
+.tools .on{background:var(--ac);color:var(--alt);border-color:var(--ac)}
+footer{bottom:calc(24px - var(--pad));height:64px;gap:20px}
+.paging{gap:12px;font-weight:700;font-size:18px}
+.paging b{font:italic 34px var(--num);color:var(--ac)}
+.paging em{display:block;width:44px;height:1px;background:currentColor;opacity:.45}
+.nav{height:52px;width:52px;border:1.5px solid var(--rule);border-radius:50%}
+.nav.primary-nav{background:var(--fg);color:var(--bg);border:0}
+.nav:hover{background:var(--ac);color:var(--alt);border-color:var(--ac)}
+main{position:absolute;inset:0}
+section.slide{position:absolute;inset:120px 88px 104px;display:flex;flex-direction:column;justify-content:space-between}
+.kicker{display:flex;align-items:center;gap:14px;color:var(--ac);font:700 16px/1.2 Consolas,monospace;letter-spacing:2px;text-transform:uppercase}
+.kicker:before{content:"";width:38px;height:12px;transform:skew(-24deg);background:repeating-linear-gradient(to right,currentColor 0 6px,transparent 6px 10px)}
+h1,h2{font-weight:900;line-height:1.12;letter-spacing:-.04em;transform:skew(-8deg);transform-origin:left bottom}
+h1{font-size:84px;margin-top:12px}
+h2{font-size:62px;margin-top:8px}
+h3{font-size:26px;line-height:1.3}
+.num{display:inline-block;font:normal var(--size,120px)/1 var(--num);letter-spacing:-.03em;transform:skew(-8deg);white-space:nowrap;color:var(--ac)}
+.lead{font-size:23px;font-weight:700;max-width:960px;opacity:.92}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:18px}
+.card{border:2px solid var(--rule);padding:22px 24px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.card.hi{background:var(--ac);color:var(--alt);border-color:var(--ac)}
+.card .k{font:700 14px Consolas,monospace;letter-spacing:1.6px;opacity:.78;margin-bottom:8px;text-transform:uppercase}
+.card .v{font:normal 44px/1.1 var(--num);margin:6px 0}
+.card p{font-size:18px;opacity:.88}
+.bars{display:flex;height:330px;gap:18px;align-items:flex-end;transform:skew(-6deg);padding:0 16px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:18px;background:color-mix(in srgb,var(--fg) 10%,transparent);border-top:4px solid var(--ac);height:var(--h,60%)}
+.bar.hi{background:var(--ac);color:var(--alt)}
+.bar .v{font:normal 48px/1 var(--num)}
+.timeline{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:18px}
+.tick{border-top:3px solid var(--ac);padding-top:18px;position:relative}
+.tick:before{content:"";position:absolute;top:-10px;left:0;width:18px;height:18px;background:var(--ac);transform:skew(-18deg)}
+.tick .v{font:normal 40px/1.1 var(--num);color:var(--ac);margin-bottom:8px}
+.cta{background:var(--ac);color:var(--alt);height:64px;border-radius:40px;padding:0 30px;font-weight:900;font-size:21px}
+.foot{border-top:1px solid var(--rule);padding-top:14px;font-size:17px;opacity:.78;display:flex;justify-content:space-between;align-items:center}
+dialog{background:#0b0d14f5;color:#f7f6f2;border:1px solid #ffffff28;border-radius:16px;width:min(86vw,1060px);max-height:82vh;padding:28px 32px;overflow:auto}
+dialog::backdrop{background:#04060cd4;backdrop-filter:blur(10px)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff24;padding-bottom:14px;margin-bottom:18px}
+.dlg-head button{border:1px solid #ffffff38;border-radius:99px;padding:6px 16px;font-size:15px}
+#index{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+#index button{flex-direction:column;align-items:flex-start;padding:16px;border:1px solid #ffffff24;background:#ffffff0a;text-align:left;font-size:17px;font-weight:700}
+#index button[aria-current]{border-color:var(--l);background:#c8ff2e22}
+#detail p{margin:10px 0;font-size:19px;line-height:1.75}
+#toast{position:fixed;bottom:10%;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:99px;background:var(--fg);color:var(--bg);font-size:15px;font-weight:700;z-index:8}
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<div id="sweep" aria-hidden="true"></div>
+<div id="toast" hidden></div>
+<div id="board">
+  <header>
+    <div id="track"></div>
+    <div class="brand"><i class="logo"></i><span id="brandName"></span><small id="brandYear"></small></div>
+    <div class="tools">
+      <button id="play" aria-pressed="false">自动连播</button>
+      <button id="speed" title="切换连播倍速">1.0x</button>
+      <button id="mute" aria-pressed="false" title="节拍音效 M">音效 关</button>
+      <button id="openIndex" title="总览 O">总览</button>
+      <button id="full" title="全屏 F">全屏</button>
+    </div>
+  </header>
+  <main id="pages"></main>
+  <footer>
+    <div class="paging"><b id="position">01</b><span>/</span><span id="total">01</span><em></em><span id="label"></span></div>
+    <div class="tools">
+      <button id="read">章内详读</button>
+      <button id="poster" hidden>导出海报</button>
+      <button id="prev" class="nav" aria-label="上一章"></button>
+      <button id="next" class="nav primary-nav" aria-label="下一章"></button>
+    </div>
+  </footer>
+</div>
+<dialog id="modal"><div class="dlg-head"><h3 id="modalTitle"></h3><button id="closeModal">关闭</button></div><div id="index" hidden></div><div id="detail" hidden></div></dialog>
+<script>
+const DATA = {"example":true,"public":false,"year":"2026","brand":"见山科技","title":"2026，把复杂留给系统","subtitle":"产品与工程团队 · 年度工作总结","period":"2026.01 — 2026.12","theme":"kinetic","accent":"#E85D2A","ending":"把确定性留给业务，把效率留给每一位同事。","posterStats":[{"value":"10 章","label":"年度全景"},{"value":"1.84 亿","label":"平台服务流水"},{"value":"862 家","label":"在营合作门店"},{"value":"99.96%","label":"核心链路可用性"},{"value":"4 条","label":"明年建设主线"}],"chapters":[{"id":"cover","kind":"cover","shortTitle":"年度开篇","eyebrow":"01 / 2026 年度总结","title":"把复杂留给系统，把顺手还给人","lead":"这一年，我们一边稳住千万级日常交易与门店流转，一边从零搭起新业务线与自动化工程底座。","hero":null,"items":[{"label":"年度服务流水","value":"1.84 亿","note":"同比增长 24.6%"},{"label":"覆盖门店网络","value":"862 家","note":"全年净增 118 家"},{"label":"客户端与工具版本","value":"42 个","note":"全端按期交付"},{"label":"自动化验证用例","value":"12,480 条","note":"线上零重大事故"}],"footnote":"示例数据 · 见山科技 2026 年 1 月至 11 月虚构汇总","details":["2026 年，见山科技产品与工程团队围绕门店效率、交易稳态与智能化工具四条主线持续交付。","全年共完成 10 项年度里程碑，覆盖核心交易、城市扩张、移动协同、AI 辅助与质量运维防线。"],"tone":"night","share":true},{"id":"growth","kind":"hero-metric","shortTitle":"交易增长","eyebrow":"02 / 核心交易引擎","title":"稳稳接住每一波高峰流量","lead":"订单、券包与库存防超发链路完成分层重构，大促峰值零拥堵。","hero":{"value":"1.84","unit":"亿元","delta":"+24.6%","label":"全年服务流水（较上年净增 3,630 万元）"},"items":[{"label":"春季上新","value":"2,420","unit":"万元","note":"3 月首轮大促平稳收官"},{"label":"年中大促","value":"3,680","unit":"万元","note":"自动带券下单率 94%"},{"label":"秋季峰会","value":"4,950","unit":"万元","note":"单月创历史新高"}],"footnote":"统计周期：2026 年 1 月 1 日至 11 月 30 日（示例数据）","details":["交易中心将库存扣减与补偿任务彻底异步解耦，高峰期接口 P99 响应稳定在 85 毫秒以内。","三次大型促销均未出现超卖或对账延迟，结算团队月底关账耗时缩短了一半。"],"tone":"warm","share":true},{"id":"cities","kind":"comparison","shortTitle":"城市版图","eyebrow":"03 / 区域扩张","title":"五座城市，862 家门店连成一张网","lead":"首次落地西南大区，标准化开店模板让新店筹备周期从 3 周压缩到 5 天。","hero":null,"items":[{"label":"华东大区","value":340,"display":"340 家","note":"主力成熟市场，复购率领跑"},{"label":"华南大区","value":215,"display":"215 家","note":"全年新增 42 家门店"},{"label":"华中大区","value":148,"display":"148 家","note":"标准化巡检全覆盖"},{"label":"西南新区","value":96,"display":"96 家","note":"2026 年首次进入，开业即稳态","highlight":true},{"label":"华北大区","value":63,"display":"63 家","note":"旗舰样板店顺利投入运营"}],"footnote":"截至 2026 年 11 月 30 日在营合作门店分布（示例数据）","details":["针对新城市落地，团队沉淀了「门店开户、权限模板、设备预绑定、试营业巡检」四步一键交付包。","跨城调拨的店员与运营人员按日切分归属规则，月底薪资与绩效自动核对无须人工干预。"],"tone":"cool","share":true},{"id":"launch","kind":"timeline","shortTitle":"新品从零到一","eyebrow":"04 / 闪电战","title":"14 周跑通全新轻量门店系统","lead":"从第一行架构代码到首批 30 家门店正式营业，前后端、硬件与测试同步咬合。","hero":null,"items":[{"title":"需求冻结与建模","value":"48 张表","date":"03.10","note":"梳理核心会员、预约与核销实体"},{"title":"基础服务联调","value":"142 接口","date":"04.08","note":"完成权限、商品与设备网关接入"},{"title":"首店灰测演练","value":"1,620 用例","date":"05.12","note":"全链路压测并关闭全部高优缺陷"},{"title":"30 家门店同步开业","value":"零延期","date":"06.18","note":"首周扫码核销成功率 99.92%"}],"footnote":"见山轻量门店项目 2026 年上半年里程碑（示例数据）","details":["过去新业态需要独立复制整套后台，本次直接复用统一账号、权限中心与消息网关。","现场设备异常自动告警并支持离线兜底核销，开业首月客诉率保持在万分之二以下。"],"tone":"vivid","share":true},{"id":"workflow","kind":"matrix","shortTitle":"把表单变短","eyebrow":"05 / 体验精修","title":"填一次表，从 7 步减到 3 步","lead":"深入一线门店跟岗后，团队集中消除了 1,248 条高频操作摩擦。","hero":null,"items":[{"title":"重复信息只填一次","value":"486 条","tag":"操作体验","desc":"跨页自动带出地址与联系人，高频入口前移到首屏。"},{"title":"断网先存本地草稿","value":"356 条","tag":"弱网兜底","desc":"地下室与展会现场断网不丢单，恢复网络自动补传。"},{"title":"旧款机型流畅上传","value":"269 条","tag":"设备兼容","desc":"前端图片压缩与断点续传，大幅降低门店拍照超时。"},{"title":"高频单据全键盘提交","value":"137 条","tag":"键盘效率","desc":"前台收银与排班录入支持快捷键连录，单笔快 40%。"}],"footnote":"2026 年 1–11 月门店反馈闭环统计（示例数据）","details":["团队建立了双周门店回访机制，把一线最耗时的重复点击拆解成可量化的交互改进清单。","全部 1,248 条有效反馈按优先级在 4 个季度内完成闭环，店员满意度调研提升 19 个百分点。"],"tone":"paper","share":true},{"id":"ai-guard","kind":"hero-metric","shortTitle":"AI 质量护栏","eyebrow":"06 / 智能落地","title":"38.6 万次 AI 预检，把差错拦在发出前","lead":"每一份面向客户的配置单与服务方案，在交付前自动完成规则与合规复核。","hero":{"value":"38.6","unit":"万次","delta":"拦截 6.8%","label":"全年 AI 自动预检总次数（精准拦下 26,248 次异常）"},"items":[{"label":"自动放行","value":"93.2%","unit":"","note":"常规单据平均 1.4 秒通过"},{"label":"风险拦截","value":"26,248","unit":"次","note":"价格错配、缺项与越权自动预警"},{"label":"人工复核减负","value":"-64%","unit":"","note":"审核专员聚焦高复杂例外单"}],"footnote":"智能预检引擎 2026 年 4 月上线至 11 月底累计运行记录（示例数据）","details":["系统结合确定性规则引擎与大模型语义校验，先跑毫秒级硬规则，再对自然语言备注做风险识别。","所有拦截记录均带明确定位与改写建议，门店同学一次就能改对，不再反复退单。"],"tone":"cool","share":true},{"id":"platforms","kind":"comparison","shortTitle":"多端齐发","eyebrow":"07 / 客户端与工具","title":"一次建设，多端同步交付 42 个版本","lead":"共享组件库与统一发布流水线落地，让手机、平板与桌面端告别重复造轮子。","hero":null,"items":[{"label":"商家工作台 App","value":18,"display":"18 个版本","note":"全年按期发版，崩溃率 \u003c 0.04%","highlight":true},{"label":"门店平板端","value":11,"display":"11 个版本","note":"大屏排班与现场签收一体化"},{"label":"轻量小程序","value":8,"display":"8 个版本","note":"首屏加载提速 38%"},{"label":"内部效率工具","value":5,"display":"5 个版本","note":"统一登录接入 6 套内部系统"}],"footnote":"2026 年 1–11 月全端发版统计（示例数据）","details":["公共 UI 规范与状态管理收口到共享仓库后，新功能从单端复制到多端的平均工期缩短了一半。","自动化构建与灰度分发覆盖全部客户端，单次版本打包时间从 22 分钟降到 4 分钟。"],"tone":"night","share":true},{"id":"reliability","kind":"matrix","shortTitle":"质量与运维","eyebrow":"08 / 稳态防线","title":"12,480 条用例与 99.96% 核心可用性","lead":"上线前用自动化把核心链路跑透，上线后用可观测体系把隐患挡在故障之前。","hero":null,"items":[{"title":"回归测试自动化","value":"12,480 条","tag":"质量保障","desc":"核心交易与核销场景实现每日夜间自动回归，缺陷修复率 96.4%。"},{"title":"系统漏洞闭环修复","value":"412 个","tag":"安全加固","desc":"常态化依赖巡检与边界扫描，中高危漏洞 48 小时内闭环。"},{"title":"全链路日志与指标","value":"99.96%","tag":"可观测性","desc":"告警收敛降噪 72%，核心异常平均 3 分钟定位到具体服务。"},{"title":"资源弹性缩容","value":"-28%","tag":"成本优化","desc":"闲时计算资源按负载自动回收，全年节省云基础设施支出近三成。"}],"footnote":"2026 年 1–11 月质量工程与基础设施运维记录（示例数据）","details":["所有高风险变更推行发布清单与一键回滚演练，全年未发生影响门店营业的 P0 级事故。","日志检索与埋点查询迁入列式存储引擎后，大促复盘报表从小时级出数变成秒级响应。"],"tone":"warm","share":true},{"id":"review","kind":"matrix","shortTitle":"内部复盘","eyebrow":"09 / 客观自省","title":"增长背后，仍有三道必须啃下的硬骨头","lead":"不回避短板，把今年暴露的架构与协同债务直接写进明年的改造清单。","hero":null,"items":[{"title":"老模块双栈维护成本高","value":"3 套旧库","tag":"历史包袱","desc":"部分早期活动仍沿用旧版脚本，跨表联动需要人工核对。"},{"title":"拉新渠道链路尚未贯通","value":"缺口项","tag":"数据归因","desc":"线下扫码到线上转化的跨端追踪仍存在断点，影响精准复盘。"},{"title":"突发热点压测覆盖不足","value":"待补齐","tag":"容量预演","desc":"常规大促稳态已达标，但临时爆款活动的秒级扩容仍需常态化演练。"}],"footnote":"内部工程架构复盘记录 · 仅供团队内部查阅（示例数据）","details":["本章节仅面向内部复盘沟通，对外公开导出时会自动剔除，确保外发材料边界清晰。","上述三项短板已全部拆解为 2027 年一季度的专项治理任务，并明确了验收节点。"],"tone":"paper","share":false},{"id":"roadmap","kind":"closing","shortTitle":"2027 蓝图","eyebrow":"10 / 面向 2027","title":"让每一次经验，沉淀为可复用的能力","lead":"明年不再靠临时加班扛峰值，而是靠中台、自助工具与自动化把效率变成日常。","hero":null,"items":[{"title":"活动与权益中台化","tag":"01","desc":"统一规则引擎与标准数据模型，新活动配置上线从按周缩到按天。"},{"title":"全链路归因与自助看板","tag":"02","desc":"打通拉新、到店与复购数据，让业务同事自助查数不再排队提单。"},{"title":"AI 深度融入研发测试","tag":"03","desc":"推动一半以上常规回归用例由 AI 辅助生成，代码复核与发布更轻盈。"},{"title":"老系统分批平滑退役","tag":"04","desc":"按季度清空历史双栈模块，把团队精力彻底释放到新业务创新上。"}],"footnote":"见山科技 · 2027 年度产品与工程规划（示例数据）","details":["2027 年我们将坚持「复用优先、数据闭环、自动护航」三条原则，持续把确定性留给业务，把效率留给每一位同事。"],"tone":"night","share":true}]};
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const K = '#090B10', L = '#C8FF2E', O = '#FF4D1A', B = '#2962FF', W = '#F7F6F2', G = '#0D4A43';
+const PALETTES = {
+  night: [K, W, L, K],
+  warm:  [O, K, L, K],
+  cool:  [G, W, L, K],
+  vivid: [B, W, L, K],
+  paper: [W, K, O, W]
+};
+function node(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined && text !== null) el.textContent = String(text);
+  return el;
+}
+
+$('#brandName').textContent = DATA.brand;
+$('#brandYear').textContent = `${DATA.year} 年度总结`;
+$('#total').textContent = pad(DATA.chapters.length);
+$('#prev').innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+$('#next').innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+
+const pagesWrap = $('#pages'), trackEl = $('#track'), indexEl = $('#index');
+const themes = DATA.chapters.map(ch => PALETTES[ch.tone] || PALETTES.night);
+
+const pages = DATA.chapters.map((ch, i) => {
+  const sec = node('section', 'slide');
+  sec.hidden = i !== 0;
+  const top = node('div');
+  top.append(node('div', 'kicker', ch.eyebrow || `CH.${pad(i + 1)}`));
+  top.append(node(ch.kind === 'cover' ? 'h1' : 'h2', '', ch.title));
+  if (ch.lead) {
+    const lp = node('p', 'lead', ch.lead); lp.style.marginTop = '12px'; top.append(lp);
+  }
+  sec.append(top);
+
+  const mid = node('div');
+  if (ch.kind === 'cover') {
+    const g = node('div', 'grid');
+    const list = (ch.items || []).slice(0, 4);
+    g.style.setProperty('--cols', Math.max(1, Math.min(4, list.length)));
+    list.forEach((it, j) => {
+      const c = node('div', 'card' + (j === 0 ? ' hi' : ''));
+      c.append(node('div', 'v', it.value || it.display || ''), node('div', 'k', it.label || it.title || ''), node('p', '', it.note || it.desc || ''));
+      g.append(c);
+    });
+    const act = node('div', 'row'); act.style.cssText = 'gap:18px;margin-top:22px';
+    const cta = node('button', 'cta', '即刻出发 →'); cta.onclick = () => go(1);
+    act.append(cta);
+    mid.append(g, act);
+  } else if (ch.kind === 'hero-metric') {
+    const row = node('div', 'grid'); row.style.setProperty('--cols', 2); row.style.alignItems = 'center';
+    const left = node('div');
+    if (ch.hero) {
+      const n = node('div', 'num', `${ch.hero.value || ''}${ch.hero.unit || ''}`);
+      n.style.setProperty('--size', '142px');
+      left.append(n);
+      if (ch.hero.delta) left.append(node('div', 'kicker', ch.hero.delta));
+      if (ch.hero.label) { const p = node('p', 'lead', ch.hero.label); p.style.marginTop = '10px'; left.append(p); }
+    }
+    const right = node('div', 'grid'); right.style.setProperty('--cols', 1);
+    (ch.items || []).slice(0, 3).forEach(it => {
+      const c = node('div', 'card');
+      c.append(node('div', 'k', it.label || it.title || ''), node('div', 'v', `${it.value ?? ''}${it.unit ? ' ' + it.unit : ''}`), node('p', '', it.note || it.desc || ''));
+      right.append(c);
+    });
+    row.append(left, right); mid.append(row);
+  } else if (ch.kind === 'comparison') {
+    const bars = node('div', 'bars');
+    const list = (ch.items || []).slice(0, 5);
+    const vals = list.map(it => typeof it.value === 'number' ? it.value : parseFloat(String(it.value || 0)) || 1);
+    const maxV = Math.max(1, ...vals);
+    list.forEach((it, j) => {
+      const b = node('div', 'bar' + (it.highlight ? ' hi' : ''));
+      b.style.setProperty('--h', Math.max(30, Math.round((vals[j] / maxV) * 100)) + '%');
+      b.append(node('div', 'v', it.display || String(it.value ?? '')), node('div', '', `${it.label || it.title || ''}${it.note ? ' · ' + it.note : ''}`));
+      bars.append(b);
+    });
+    mid.append(bars);
+  } else if (ch.kind === 'timeline') {
+    const tl = node('div', 'timeline');
+    const list = (ch.items || []).slice(0, 5);
+    tl.style.setProperty('--cols', Math.max(2, list.length));
+    list.forEach(it => {
+      const tk = node('div', 'tick');
+      tk.append(node('div', 'v', it.date || it.tag || ''), node('h3', '', it.title || it.label || ''), node('p', '', `${it.value ? it.value + ' · ' : ''}${it.note || it.desc || ''}`));
+      tl.append(tk);
+    });
+    mid.append(tl);
+  } else if (ch.kind === 'closing') {
+    const row = node('div', 'grid'); row.style.setProperty('--cols', 2); row.style.alignItems = 'center';
+    const list = node('div', 'grid'); list.style.setProperty('--cols', 1);
+    (ch.items || []).slice(0, 4).forEach((it, j) => {
+      const c = node('div', 'card');
+      c.append(node('div', 'k', `${it.tag || pad(j + 1)} · ${it.title || it.label || ''}`), node('p', '', it.desc || it.note || ''));
+      list.append(c);
+    });
+    const right = node('div');
+    if (DATA.ending) right.append(node('p', 'lead', DATA.ending));
+    const btn = node('button', 'cta', '下载 1920×1080 海报');
+    btn.style.marginTop = '26px';
+    btn.onclick = exportPoster;
+    right.append(btn);
+    row.append(list, right); mid.append(row);
+  } else {
+    const list = (ch.items || []).slice(0, 6);
+    const g = node('div', 'grid');
+    g.style.setProperty('--cols', list.length <= 3 ? Math.max(1, list.length) : 2);
+    list.forEach((it, j) => {
+      const c = node('div', 'card' + (it.highlight ? ' hi' : ''));
+      if (it.tag) c.append(node('div', 'k', it.tag));
+      c.append(node('h3', '', it.title || it.label || ''));
+      if (it.value || it.display) c.append(node('div', 'v', it.display || String(it.value)));
+      c.append(node('p', '', it.desc || it.note || ''));
+      g.append(c);
+    });
+    mid.append(g);
+  }
+  sec.append(mid);
+  sec.append(node('div', 'foot', ch.footnote || `${DATA.brand} · ${DATA.period}`));
+  pagesWrap.append(sec);
+
+  const tb = node('button');
+  tb.title = `${pad(i + 1)} · ${ch.shortTitle}`;
+  tb.setAttribute('aria-label', tb.title);
+  tb.append(node('i'));
+  tb.onclick = () => go(i);
+  trackEl.append(tb);
+
+  const ib = node('button');
+  ib.append(node('span', 'kicker', pad(i + 1)), node('span', '', ch.shortTitle));
+  ib.onclick = () => { modal.close(); go(i); };
+  indexEl.append(ib);
+  return sec;
+});
+
+const field = $('#field'), ctx = field.getContext('2d'), modal = $('#modal'), playBtn = $('#play');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const root = document.documentElement.style;
+let current = 0, scale = 1, auto = false, elapsed = 0, phase = 0, pulse = 0, frame = 0, last = 0, sound = false, audio = null, speed = 1;
+const speedOpts = [1, 1.5, 2], tau = Math.PI * 2;
+
+function resize() {
+  scale = Math.min(innerWidth / 1600, innerHeight / 900);
+  root.setProperty('--scale', scale);
+  root.setProperty('--pad', Math.max(0, Math.min(100, (innerHeight / scale - 900) / 2 - 6)) + 'px');
+  const ratio = Math.min(devicePixelRatio || 1, 1.5, 2240 / Math.max(1, innerWidth));
+  field.width = Math.round(innerWidth * ratio); field.height = Math.round(innerHeight * ratio);
+  ctx.setTransform(scale * ratio, 0, 0, scale * ratio, (innerWidth - 1600 * scale) * ratio / 2, (innerHeight - 900 * scale) * ratio / 2);
+  paint();
+}
+function trails(c, t, color, a) {
+  c.save(); c.translate(0, 450); c.rotate(-.235); c.strokeStyle = color;
+  for (let i = 0; i < 66; i++) {
+    const start = ((i * 149.17 + 42 * t * (i % 3 + 1)) % 3200) - 800;
+    const y = (i * 29) % 1430 - 485;
+    c.beginPath(); c.moveTo(start, y); c.lineTo(start + 40 + (i * 113) % 560, y);
+    c.globalAlpha = a * (.25 + .75 * (i % 6) / 6); c.lineWidth = i % 7 ? 1 : 3; c.stroke();
+  }
+  c.restore();
+}
+function paint() {
+  const [bg, fg, ac] = themes[current], t = phase;
+  ctx.save(); ctx.resetTransform(); ctx.clearRect(0, 0, field.width, field.height); ctx.restore();
+  const light = bg === W || bg === O || bg === L;
+  const line = light ? K : ac;
+  ctx.save(); ctx.globalAlpha = light ? .07 : .13; ctx.lineWidth = 1.3; ctx.strokeStyle = line;
+  ctx.translate(current % 2 ? 1480 : 120, 440); ctx.rotate(t * .12 + current * .8);
+  for (let i = 0; i < 42; i++) {
+    const q = i * .04 + current;
+    ctx.beginPath();
+    ctx.ellipse(160 * Math.sin(q + t * .36), 110 * Math.cos(q * 2), 420 + i * 3 + 40 * pulse, 120 + i * 3, q, 0, tau);
+    ctx.stroke();
+  }
+  ctx.restore();
+  trails(ctx, t, line, light ? .07 : .12);
+}
+function beat(hz = 380) {
+  if (!sound || !audio) return;
+  const s = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.setValueAtTime(hz, s); o.frequency.exponentialRampToValueAtTime(78, s + .075);
+  g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(.06, s + .005); g.gain.exponentialRampToValueAtTime(.0001, s + .1);
+  o.connect(g).connect(audio.destination); o.start(s); o.stop(s + .12);
+}
+function updateProgress() {
+  const dur = (current === 0 ? 4.5 : 5.5) / speed;
+  const bar = trackEl.children[current].firstElementChild;
+  bar.style.transform = auto || elapsed ? `scaleX(${Math.min(1, elapsed / dur)})` : '';
+  playBtn.textContent = auto ? `暂停 ${Math.ceil(Math.max(0, dur - elapsed))}s` : '自动连播';
+}
+function setAuto(val) {
+  auto = val; playBtn.setAttribute('aria-pressed', String(auto)); playBtn.classList.toggle('on', auto);
+  updateProgress(); wake();
+}
+function go(i, initial = false) {
+  if (i < 0 || i >= pages.length) return;
+  const prev = current; current = i; elapsed = 0; pulse = motion.matches ? 0 : 1;
+  pages[prev].hidden = true; pages[i].hidden = false;
+  const [bg, fg, ac, alt] = themes[i];
+  root.setProperty('--bg', bg); root.setProperty('--fg', fg); root.setProperty('--ac', ac); root.setProperty('--alt', alt);
+  $('#position').textContent = pad(i + 1);
+  $('#label').textContent = DATA.chapters[i].shortTitle;
+  $('#prev').disabled = i === 0; $('#next').disabled = i === pages.length - 1;
+  $('#poster').hidden = i !== pages.length - 1;
+  [...trackEl.children].forEach((b, j) => {
+    b.classList.toggle('past', j < i); b.firstElementChild.style.transform = '';
+    for (const el of [b, indexEl.children[j]]) {
+      if (i === j) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
+    }
+  });
+  if (!initial) {
+    beat(i > prev ? 420 : 320);
+    if (!motion.matches) {
+      const sw = $('#sweep'); sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go');
+    }
+  }
+  if (i === pages.length - 1) setAuto(false);
+  updateProgress(); paint(); wake();
+}
+function exportPoster() {
+  const c = document.createElement('canvas'); c.width = 1920; c.height = 1080;
+  const g = c.getContext('2d');
+  g.fillStyle = K; g.fillRect(0, 0, 1920, 1080);
+  g.fillStyle = L; g.fillRect(0, 0, 1920, 14);
+  g.fillStyle = L; g.font = 'bold 30px Consolas,sans-serif'; g.fillText(`${DATA.brand} · ${DATA.year} YEAR IN STORIES`, 110, 140);
+  g.fillStyle = W; g.font = '900 84px "PingFang SC","Microsoft YaHei",sans-serif'; g.fillText(DATA.title.slice(0, 18), 110, 340);
+  g.fillStyle = '#d4d8e0'; g.font = '32px "PingFang SC","Microsoft YaHei",sans-serif'; g.fillText((DATA.ending || DATA.subtitle || '').slice(0, 34), 110, 440);
+  const stats = DATA.posterStats && DATA.posterStats.length ? DATA.posterStats : [{ value: `${DATA.chapters.length} 章`, label: '年度全景' }];
+  const step = 1700 / Math.max(1, stats.length);
+  stats.forEach((st, idx) => {
+    g.fillStyle = L; g.font = 'bold 54px Impact,"Microsoft YaHei",sans-serif'; g.fillText(st.value, 110 + step * idx, 880);
+    g.fillStyle = W; g.font = '24px "PingFang SC","Microsoft YaHei",sans-serif'; g.fillText(st.label, 110 + step * idx, 938);
+  });
+  c.toBlob(blob => {
+    if (!blob) return;
+    const a = document.createElement('a'); a.download = `${DATA.brand}-${DATA.year}-破风海报.png`;
+    a.href = URL.createObjectURL(blob); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+  });
+}
+function wake() { if (!frame && !document.hidden && !modal.open) { last = performance.now(); frame = requestAnimationFrame(tick); } }
+function tick(now) {
+  frame = 0; if (document.hidden || modal.open) return;
+  const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now;
+  if (auto) {
+    elapsed += dt;
+    if (elapsed >= (current === 0 ? 4.5 : 5.5) / speed) { go(current + 1); return; }
+    updateProgress();
+  }
+  if (!motion.matches) { phase += dt * (.6 + 2.8 * pulse); pulse *= Math.exp(-4 * dt); paint(); }
+  if (auto || !motion.matches) frame = requestAnimationFrame(tick);
+}
+
+playBtn.onclick = () => { if (current === pages.length - 1) go(0); setAuto(!auto); };
+$('#speed').onclick = () => { speed = speedOpts[(speedOpts.indexOf(speed) + 1) % speedOpts.length]; $('#speed').textContent = speed.toFixed(1) + 'x'; updateProgress(); };
+$('#mute').onclick = async () => {
+  try { if (!sound) { audio ??= new AudioContext(); await audio.resume(); } sound = !sound; beat(620); } catch { sound = false; }
+  $('#mute').textContent = sound ? '音效 开' : '音效 关';
+  $('#mute').setAttribute('aria-pressed', String(sound));
+  $('#mute').classList.toggle('on', sound);
+};
+$('#prev').onclick = () => go(current - 1);
+$('#next').onclick = () => go(current + 1);
+$('#poster').onclick = exportPoster;
+$('#openIndex').onclick = () => { setAuto(false); $('#modalTitle').textContent = '章节总览'; indexEl.hidden = false; $('#detail').hidden = true; modal.showModal(); };
+$('#read').onclick = () => {
+  setAuto(false); const ch = DATA.chapters[current];
+  $('#modalTitle').textContent = `${pad(current + 1)} · ${ch.title}`;
+  const d = $('#detail'); d.replaceChildren();
+  (ch.details && ch.details.length ? ch.details : [ch.lead || ch.title]).forEach(l => d.append(node('p', '', l)));
+  if (ch.footnote) d.append(node('small', '', ch.footnote));
+  indexEl.hidden = true; d.hidden = false; modal.showModal();
+};
+$('#closeModal').onclick = () => modal.close();
+modal.onclick = e => { if (e.target === modal) modal.close(); };
+$('#full').onclick = async () => { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch {} };
+$('#sweep').addEventListener('animationend', () => $('#sweep').classList.remove('go'));
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k === 'o') return $('#openIndex').click();
+  if (k === 'm') return $('#mute').click();
+  if (k === 'f') return $('#full').click();
+  if (modal.open) return;
+  if (k === 'a') return playBtn.click();
+  if (['arrowright', 'arrowdown', ' '].includes(k)) { e.preventDefault(); go(current + 1); }
+  if (['arrowleft', 'arrowup'].includes(k)) { e.preventDefault(); go(current - 1); }
+});
+let wheelAt = -Infinity;
+addEventListener('wheel', e => {
+  if (modal.open || Math.abs(e.deltaY) < 28) return;
+  const now = performance.now(); if (now - wheelAt < 650) return;
+  wheelAt = now; go(current + Math.sign(e.deltaY));
+}, { passive: true });
+addEventListener('resize', resize);
+document.addEventListener('visibilitychange', () => document.hidden ? (cancelAnimationFrame(frame), frame = 0) : wake());
+resize(); go(0, true);
+</script>
+</body>
+</html>

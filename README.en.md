@@ -1,8 +1,8 @@
 [简体中文](README.md) | **English** | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-# Year in Stories (`suu-year-in-stories`) · v2.4.0
+# Year in Stories (`suu-year-in-stories`) · v2.5.0
 
-Turn a few lines of notes, a memory, or an annual recap into an interactive, offline-ready mobile web story. Ships with **10 general-purpose templates**, **2 bespoke fitness editions** (a 68-second interactive film and a rotatable 3D figurine), and **3 double-sided 3D keepsake demos**—zero accounts, zero backend APIs, zero external runtime scripts.
+Turn a few lines of notes, a memory, or an annual recap into an interactive, offline-ready mobile web story or PC widescreen showcase. Ships with **10 mobile templates**, **4 PC widescreen themes** (Cinema, Luminous, Kinetic, Editorial with 21:9 ultrawide full-bleed), **2 bespoke fitness editions**, and **3 double-sided 3D keepsake demos**—zero accounts, zero backend APIs, zero external runtime scripts.
 
 > **Live Demo:** **[Open Interactive Gallery →](https://bestsu0921.github.io/suu-year-in-stories/)**　｜　Or download the repo and open [examples/index.html](examples/index.html) offline.
 
@@ -28,6 +28,7 @@ https://github.com/user-attachments/assets/0dbe9fe2-9c9f-466a-a84d-d0b587b28cb7
 
 | Demo | Highlights | Links |
 | --- | --- | --- |
+| **PC Widescreen Suite (4 Themes)** | Cinema / Luminous / Kinetic / Editorial for 16:9 & 21:9 ultrawide decks with speed toggle & copy gate | [Live](https://bestsu0921.github.io/suu-year-in-stories/examples/widescreen.html) · [Local](examples/widescreen.html) |
 | **Crystal Keepsake** | Rotatable 3D figurine, partner high-five, weight-plate stack (8 profiles, up to 8 scenes) | [Live](https://bestsu0921.github.io/suu-year-in-stories/examples/crystal.html) · [Local](examples/crystal.html) |
 | **Interactive Film (68s)** | 10-chapter movie with auto-branching for sparse profiles & silent MP4 export | [Live](https://bestsu0921.github.io/suu-year-in-stories/examples/film.html) · [Local](examples/film.html) |
 | **Template Studio** | Compare 3 styles from the same data, edit live, export standalone offline H5 + posters | [Live](https://bestsu0921.github.io/suu-year-in-stories/examples/studio.html) · [Local](examples/studio.html) |

@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#120d0a;color:#fff;font:clamp(12px,calc(var(--stage-w,100vw) * .0096),20px) "PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;--fg:#fff;--bg:255 255 255;--accent:#ff943f}
+body.day{color:#261e30;--fg:#261e30;--bg:38 30 48;--accent:#d24234}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#bleed{position:fixed;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);filter:blur(34px) saturate(1.12);opacity:.96;pointer-events:none;z-index:0}
+#stage{z-index:1}
+#stage.wide-blend{-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 4.5%,#000 95.5%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 4.5%,#000 95.5%,transparent 100%)}
+header,footer{position:fixed;left:var(--stage-left,0px);width:var(--stage-w,100%);padding:0 3.2%;display:flex;align-items:center;gap:1em;z-index:3;height:calc(var(--stage-h,100vh) * .105)}
+header{top:var(--stage-top,0px)}
+footer{top:calc(var(--stage-top,0px) + var(--stage-h,100vh) * .885);height:calc(var(--stage-h,100vh) * .115)}
+header::before,footer::before{content:"";position:absolute;top:0;bottom:0;left:calc(-1 * var(--stage-left,0px));width:100vw;pointer-events:none;z-index:-1}
+body:not(.day) header::before{background:linear-gradient(#140e1666,transparent)}
+body:not(.day) footer::before{background:linear-gradient(transparent,#10091499)}
+header b{font-size:1.1em;letter-spacing:.12em}
+header span{font-size:.92em;border-left:1px solid rgb(var(--bg)/.42);padding-left:1em;opacity:.88}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;border-radius:30em;outline-offset:3px;white-space:nowrap}
+button:hover{background:rgb(var(--bg)/.14)}
+button:focus-visible{outline:3px solid #fa7e34}
+header button,footer>button{display:flex;align-items:center;gap:.5em;justify-content:center;padding:0 .95em;height:2.55em;font-weight:600;font-size:.92em}
+#auto{margin-left:auto;border:1px solid rgb(var(--bg)/.42);padding:0 1.25em;background:rgb(var(--bg)/.09)}
+#auto:hover,#save:hover{background:#e85d2a;color:#fff;border-color:#e85d2a}
+#speed,#audio,#full,#prev,#next{border:1px solid rgb(var(--bg)/.32);background:rgb(var(--bg)/.07)}
+#save{background:#e25b21;color:#fff}
+#progress{display:flex;flex:1;align-items:center;gap:.36em}
+#progress button{height:2.4em;flex:1;position:relative;padding:0}
+#progress button:before,#progress i{content:"";position:absolute;left:0;top:46%;height:5px;border-radius:1em;background:rgb(var(--bg)/.24);width:100%}
+#progress i{background:var(--accent);transform-origin:left}
+#progress button.done:before{background:rgb(var(--bg)/.72)}
+#progress .now{flex:2}
+#num{font:700 1.45em Georgia,serif;letter-spacing:.04em}#num span{opacity:.55;font-size:.7em}
+#chapter{font-size:.95em;letter-spacing:.04em}
+button:disabled{opacity:.35;cursor:default}
+[hidden]{display:none!important}
+dialog{background:#201c22f7;color:#fff8f2;border:1px solid #fff2;border-radius:1.4em;width:min(84vw,1180px);padding:2.2em 2.6em;max-height:80vh;overflow:auto}
+dialog::backdrop{background:#140f19b8;backdrop-filter:blur(14px)}
+dialog h2{margin:.2em 0 1em;font-size:1.55em}
+#close{position:sticky;top:0;float:right;background:#48404a;padding:.5em 1.1em}
+nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.7em}
+nav button{border-radius:.7em;padding:.95em 1.1em;text-align:left;border:1px solid #fff3}
+nav b{color:#ffaf6e;margin-right:.8em}
+nav button[aria-current=true]{background:#8e411a}
+dialog p{line-height:1.9;color:#eee6df;margin:.65em 0}
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<canvas id="bleed" aria-hidden="true"></canvas>
+<header>
+  <b id="brandName"></b><span id="brandSub"></span>
+  <button id="auto">连播大电影</button>
+  <button id="speed" title="切换连播倍速">1.6x</button>
+  <button id="audio" title="配乐与音效">有声</button>
+  <button id="full" title="全屏 F">全屏</button>
+</header>
+<footer>
+  <button id="prev" aria-label="上一章">←</button>
+  <b id="num"></b>
+  <span id="chapter"></span>
+  <div id="progress"></div>
+  <button id="next" aria-label="下一章">→</button>
+  <button id="read">章内详读</button>
+  <button id="menu" title="总览 O">总览</button>
+  <button id="save" hidden>导出纪念海报</button>
+</footer>
+<dialog><button id="close" aria-label="关闭">✕</button><article></article></dialog>
+<script>
+const DATA = __DATA__;
+const $ = s => document.querySelector(s);
+const W = 1920, H = 1080, X = 960, PI = Math.PI, TAU = PI * 2;
+const pad = n => String(n).padStart(2, '0');
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+$('#brandName').textContent = DATA.brand;
+$('#brandSub').textContent = `${DATA.year} · ${DATA.subtitle || '年度总结'}`;
+
+const canvas = $('#stage'), ctx = canvas.getContext('2d');
+const bleed = $('#bleed'), bctx = bleed.getContext('2d');
+bleed.width = 192; bleed.height = 108;
+const dialog = $('dialog');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const speeds = [1.6, 2.2, 1.0];
+const state = { idx: 0, t: 0, sound: true, auto: false, speed: 1.6, cut: null };
+const CH_DUR = DATA.chapters.map(ch => ch.kind === 'cover' ? 6.5 : ch.kind === 'closing' ? 11 : 8.5);
+let scale = 1, left = 0, topY = 0, pixel = 1, last = 0;
+
+let ac = null, chordAt = 0;
+const CHORDS = [[261.63, 329.63, 392.0], [293.66, 349.23, 440.0], [246.94, 329.63, 392.0], [220.0, 261.63, 329.63]];
+function ensureAudio() {
+  if (!state.sound || reduce.matches) return null;
+  try { ac ??= new AudioContext(); if (ac.state === 'suspended') ac.resume(); return ac; } catch { return null; }
+}
+function playChime(freq = 523.25) {
+  const a = ensureAudio(); if (!a) return;
+  const now = a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+  g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.035, now + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+  o.connect(g).connect(a.destination); o.start(now); o.stop(now + 0.7);
+}
+function tickMusic() {
+  if (!state.auto || !state.sound || reduce.matches) return;
+  const a = ensureAudio(); if (!a || a.currentTime < chordAt) return;
+  chordAt = a.currentTime + 2.4;
+  const chord = CHORDS[state.idx % CHORDS.length];
+  chord.forEach((f, i) => {
+    const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + i * 0.14;
+    o.type = 'triangle'; o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.018, t0 + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.9);
+    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + 2.0);
+  });
+}
+
+function resize() {
+  scale = Math.min(innerWidth / W, innerHeight / H);
+  if (innerWidth / innerHeight >= 1.68 && innerWidth / innerHeight <= 1.84) scale = Math.max(innerWidth / W, innerHeight / H);
+  left = (innerWidth - W * scale) / 2; topY = (innerHeight - H * scale) / 2;
+  pixel = Math.min(1.5, Math.max(.75, scale * (devicePixelRatio || 1)));
+  canvas.width = Math.round(W * pixel); canvas.height = Math.round(H * pixel);
+  Object.assign(canvas.style, { left: left + 'px', top: topY + 'px', width: W * scale + 'px', height: H * scale + 'px' });
+  canvas.classList.toggle('wide-blend', left > 8);
+  bleed.hidden = left <= 8;
+  const rs = document.documentElement.style;
+  rs.setProperty('--stage-left', Math.max(0, left) + 'px');
+  rs.setProperty('--stage-top', Math.max(0, topY) + 'px');
+  rs.setProperty('--stage-w', Math.min(innerWidth, W * scale) + 'px');
+  rs.setProperty('--stage-h', Math.min(innerHeight, H * scale) + 'px');
+}
+
+function wrapText(c, text, x, y, maxW, lh, maxLines = 3) {
+  const chars = [...String(text || '')];
+  let line = '', row = 0;
+  for (let i = 0; i < chars.length; i++) {
+    const test = line + chars[i];
+    if (c.measureText(test).width > maxW && line) {
+      c.fillText(line, x, y + row * lh);
+      line = chars[i]; row++;
+      if (row >= maxLines - 1) {
+        let rest = line + chars.slice(i + 1).join('');
+        while (rest.length > 1 && c.measureText(rest + '…').width > maxW) rest = rest.slice(0, -1);
+        c.fillText(rest + (rest.length < line.length + chars.length - i - 1 ? '…' : ''), x, y + row * lh);
+        return;
+      }
+    } else line = test;
+  }
+  if (line) c.fillText(line, x, y + row * lh);
+}
+
+const SCENE_BG = {
+  night: ['#0c1020', '#1a2444', '#ff943f', false],
+  warm:  ['#fff4e6', '#ffd6b4', '#d24234', true],
+  cool:  ['#091b24', '#164656', '#3ee0cf', false],
+  vivid: ['#161028', '#3c2150', '#ffb84d', false],
+  paper: ['#faf4ea', '#eadcc7', '#b74120', true]
+};
+
+function drawScene(c, ch, idx, t) {
+  const [bg1, bg2, acc, isDay] = SCENE_BG[ch.tone] || SCENE_BG.night;
+  const fg = isDay ? '#261e30' : '#f8f5ef';
+  const muted = isDay ? 'rgba(38,30,48,0.68)' : 'rgba(248,245,239,0.72)';
+  const g = c.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, bg1); g.addColorStop(1, bg2);
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+  // Ambient camera motion arcs & glow
+  c.save();
+  const rg = c.createRadialGradient(1360 + Math.sin(t * .5) * 40, 440, 20, 1360, 440, 620);
+  rg.addColorStop(0, acc + '44'); rg.addColorStop(1, 'transparent');
+  c.fillStyle = rg; c.fillRect(0, 0, W, H);
+  c.strokeStyle = isDay ? 'rgba(38,30,48,0.08)' : 'rgba(255,255,255,0.09)';
+  c.lineWidth = 2;
+  for (let i = 0; i < 6; i++) {
+    c.beginPath(); c.arc(1460, 540, 180 + i * 75 + Math.sin(t * .7 + i) * 10, 0, TAU); c.stroke();
+  }
+  c.restore();
+
+  const introA = reduce.matches ? 1 : smooth(0, .55, t);
+  c.save(); c.globalAlpha = introA;
+  c.fillStyle = acc; c.fillRect(140, 178, 48, 4);
+  c.font = '700 22px "PingFang SC","Microsoft YaHei",sans-serif';
+  c.fillText(ch.eyebrow || `第 ${pad(idx + 1)} 章`, 204, 188);
+
+  c.fillStyle = fg;
+  c.font = `700 ${ch.kind === 'cover' ? 76 : 62}px "PingFang SC","Microsoft YaHei",sans-serif`;
+  wrapText(c, ch.title, 140, 286, 1080, 82, 2);
+
+  c.fillStyle = muted;
+  c.font = '400 28px "PingFang SC","Microsoft YaHei",sans-serif';
+  wrapText(c, ch.lead || '', 140, 424, 980, 44, 2);
+
+  const items = ch.items || [];
+  if (ch.kind === 'hero-metric' && ch.hero) {
+    c.fillStyle = acc; c.font = '700 132px Georgia,"PingFang SC",sans-serif';
+    c.fillText(`${ch.hero.value || ''}${ch.hero.unit || ''}`, 140, 620);
+    if (ch.hero.delta) {
+      c.font = '700 30px "PingFang SC","Microsoft YaHei",sans-serif';
+      c.fillText(ch.hero.delta, 140, 676);
+    }
+    items.slice(0, 3).forEach((it, j) => {
+      const y = 260 + j * 185, rise = reduce.matches ? 1 : smooth(.15 + j * .12, .65 + j * .12, t);
+      c.save(); c.globalAlpha = introA * rise;
+      c.fillStyle = isDay ? 'rgba(255,255,255,0.82)' : 'rgba(255,255,255,0.08)';
+      c.beginPath(); c.roundRect(1140, y + (1 - rise) * 28, 630, 152, 22); c.fill();
+      c.fillStyle = acc; c.font = '700 44px Georgia,"PingFang SC",sans-serif';
+      c.fillText(`${it.value ?? ''}${it.unit ? ' ' + it.unit : ''}`, 1176, y + 66 + (1 - rise) * 28);
+      c.fillStyle = fg; c.font = '600 24px "PingFang SC","Microsoft YaHei",sans-serif';
+      c.fillText(it.label || it.title || '', 1176, y + 104 + (1 - rise) * 28);
+      c.fillStyle = muted; c.font = '400 20px "PingFang SC","Microsoft YaHei",sans-serif';
+      wrapText(c, it.note || it.desc || '', 1176, y + 134 + (1 - rise) * 28, 560, 26, 1);
+      c.restore();
+    });
+  } else if (ch.kind === 'comparison' && items.length) {
+    const list = items.slice(0, 5);
+    const vals = list.map(it => typeof it.value === 'number' ? it.value : parseFloat(String(it.value || 0)) || 1);
+    const maxV = Math.max(1, ...vals);
+    list.forEach((it, j) => {
+      const y = 515 + j * 82, grow = reduce.matches ? 1 : smooth(.12 + j * .08, .75 + j * .08, t);
+      const w = Math.max(80, (vals[j] / maxV) * 980 * grow);
+      c.fillStyle = fg; c.font = '600 24px "PingFang SC","Microsoft YaHei",sans-serif';
+      c.fillText(it.label || it.title || '', 140, y + 28);
+      c.fillStyle = isDay ? 'rgba(38,30,48,0.12)' : 'rgba(255,255,255,0.12)';
+      c.beginPath(); c.roundRect(350, y + 6, 980, 26, 13); c.fill();
+      c.fillStyle = it.highlight ? acc : (isDay ? '#261e30' : '#f4efe6');
+      c.beginPath(); c.roundRect(350, y + 6, w, 26, 13); c.fill();
+      c.fillStyle = acc; c.font = '700 26px Georgia,"PingFang SC",sans-serif';
+      c.fillText(it.display || String(it.value ?? ''), 1360, y + 28);
+    });
+  } else if (ch.kind === 'timeline' && items.length) {
+    const list = items.slice(0, 5), step = 1600 / Math.max(1, list.length);
+    c.strokeStyle = acc; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(140, 580); c.lineTo(1740, 580); c.stroke();
+    list.forEach((it, j) => {
+      const bx = 140 + j * step, rise = reduce.matches ? 1 : smooth(.1 + j * .14, .55 + j * .14, t);
+      c.save(); c.globalAlpha = introA * rise;
+      c.fillStyle = acc; c.beginPath(); c.arc(bx + 18, 580, 12, 0, TAU); c.fill();
+      c.font = '700 32px Georgia,serif'; c.fillText(it.date || pad(j + 1), bx, 548);
+      c.fillStyle = fg; c.font = '700 26px "PingFang SC","Microsoft YaHei",sans-serif';
+      wrapText(c, it.title || it.label || '', bx, 636, step - 32, 34, 2);
+      c.fillStyle = acc; c.font = '600 22px "PingFang SC","Microsoft YaHei",sans-serif';
+      c.fillText(it.value || it.display || '', bx, 712);
+      c.fillStyle = muted; c.font = '400 20px "PingFang SC","Microsoft YaHei",sans-serif';
+      wrapText(c, it.note || it.desc || '', bx, 748, step - 32, 28, 2);
+      c.restore();
+    });
+  } else {
+    const list = items.slice(0, 4);
+    const cols = list.length <= 3 ? Math.max(1, list.length) : 2;
+    const cw = cols === 1 ? 1600 : (1600 - (cols - 1) * 28) / cols;
+    const chH = list.length > 2 && cols === 2 ? 172 : 250;
+    list.forEach((it, j) => {
+      const col = j % cols, row = Math.floor(j / cols);
+      const bx = 140 + col * (cw + 28), by = 505 + row * (chH + 22);
+      const rise = reduce.matches ? 1 : smooth(.1 + j * .1, .55 + j * .1, t);
+      c.save(); c.globalAlpha = introA * rise;
+      c.fillStyle = isDay ? 'rgba(255,255,255,0.82)' : 'rgba(255,255,255,0.08)';
+      c.beginPath(); c.roundRect(bx, by + (1 - rise) * 24, cw, chH, 20); c.fill();
+      c.fillStyle = acc; c.font = '700 22px "PingFang SC","Microsoft YaHei",sans-serif';
+      c.fillText(it.tag || it.label || '', bx + 28, by + 44 + (1 - rise) * 24);
+      c.fillStyle = fg; c.font = '700 32px Georgia,"PingFang SC",sans-serif';
+      c.fillText(it.display || (it.value !== undefined ? String(it.value) : (it.title || '')), bx + 28, by + 92 + (1 - rise) * 24);
+      c.fillStyle = muted; c.font = '400 21px "PingFang SC","Microsoft YaHei",sans-serif';
+      wrapText(c, it.desc || it.note || it.title || '', bx + 28, by + 132 + (1 - rise) * 24, cw - 56, 30, 2);
+      c.restore();
+    });
+  }
+
+  if (ch.footnote) {
+    c.fillStyle = muted; c.font = '400 20px "PingFang SC","Microsoft YaHei",sans-serif';
+    c.fillText(ch.footnote, 140, 932);
+  }
+  c.restore();
+}
+
+function draw() {
+  const ch = DATA.chapters[state.idx];
+  ctx.setTransform(pixel, 0, 0, pixel, 0, 0);
+  drawScene(ctx, ch, state.idx, state.t);
+  if (state.cut && state.t < state.cut.d && !reduce.matches) {
+    const p = smooth(0, 1, state.t / state.cut.d);
+    ctx.save();
+    const mode = state.idx % 3;
+    if (mode === 0) {
+      // Diagonal light ribbon wipe
+      const x = 2240 - 2600 * p;
+      ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(x - 160, 0); ctx.lineTo(x + 160, H); ctx.lineTo(-20, H); ctx.closePath(); ctx.clip();
+      ctx.drawImage(state.cut.frame, -p * 180, 0, W, H);
+    } else if (mode === 1) {
+      // Iris ripple reveal
+      const r = 1650 * p;
+      ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(X, 540, r, 0, TAU, true); ctx.clip();
+      ctx.globalAlpha = 1 - p * .3;
+      ctx.drawImage(state.cut.frame, 0, 0, W, H);
+    } else {
+      // Depth zoom fade
+      ctx.globalAlpha = 1 - p;
+      ctx.translate(X, 540); ctx.scale(1 + p * .14, 1 + p * .14);
+      ctx.drawImage(state.cut.frame, -X, -540, W, H);
+    }
+    ctx.restore();
+  } else state.cut = null;
+
+  if (left > 8) bctx.drawImage(canvas, 0, 0, 192, 108);
+  const bar = $('#progress i');
+  if (bar) bar.style.transform = `scaleX(${clamp(state.t / CH_DUR[state.idx])})`;
+}
+
+function syncUI() {
+  const ch = DATA.chapters[state.idx];
+  const isDay = (SCENE_BG[ch.tone] || SCENE_BG.night)[3];
+  document.body.classList.toggle('day', isDay);
+  $('#num').innerHTML = `${pad(state.idx + 1)} <span>/ ${pad(DATA.chapters.length)}</span>`;
+  $('#chapter').textContent = ch.shortTitle;
+  $('#prev').disabled = state.idx === 0;
+  $('#next').disabled = state.idx === DATA.chapters.length - 1;
+  $('#save').hidden = state.idx !== DATA.chapters.length - 1;
+  $('#auto').textContent = state.auto ? '暂停连播' : '连播大电影';
+  $('#audio').textContent = state.sound ? '有声' : '静音';
+  [...$('#progress').children].forEach((b, i) => {
+    b.className = i < state.idx ? 'done' : i === state.idx ? 'now' : '';
+    b.innerHTML = i === state.idx ? '<i></i>' : '';
+  });
+}
+
+function go(nextIdx, keepAuto = false) {
+  if (nextIdx < 0 || nextIdx >= DATA.chapters.length) return;
+  const snap = document.createElement('canvas'); snap.width = canvas.width; snap.height = canvas.height;
+  snap.getContext('2d').drawImage(canvas, 0, 0);
+  state.cut = { frame: snap, d: .78 };
+  state.idx = nextIdx; state.t = 0; state.auto = keepAuto;
+  playChime(440 + (nextIdx % 6) * 55);
+  syncUI(); draw();
+}
+
+function openDialog(menu) {
+  if (dialog.open) return dialog.close();
+  state.auto = false; syncUI();
+  const art = $('article'); art.replaceChildren();
+  if (menu) {
+    const h2 = document.createElement('h2'); h2.textContent = `${DATA.year} · 章节总览`;
+    const nav = document.createElement('nav');
+    DATA.chapters.forEach((ch, i) => {
+      const b = document.createElement('button');
+      if (i === state.idx) b.setAttribute('aria-current', 'true');
+      const numEl = document.createElement('b'); numEl.textContent = pad(i + 1);
+      b.append(numEl, document.createTextNode(ch.shortTitle));
+      b.onclick = () => { dialog.close(); go(i); };
+      nav.append(b);
+    });
+    art.append(h2, nav);
+  } else {
+    const ch = DATA.chapters[state.idx];
+    const h2 = document.createElement('h2'); h2.textContent = `${pad(state.idx + 1)} · ${ch.title}`;
+    art.append(h2);
+    (ch.details && ch.details.length ? ch.details : [ch.lead || ch.title]).forEach(line => {
+      const p = document.createElement('p'); p.textContent = line; art.append(p);
+    });
+  }
+  dialog.showModal();
+}
+
+function savePoster() {
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const g = out.getContext('2d');
+  drawScene(g, DATA.chapters[DATA.chapters.length - 1], DATA.chapters.length - 1, 5);
+  out.toBlob(blob => {
+    if (!blob) return;
+    const a = document.createElement('a'); a.download = `${DATA.brand}-${DATA.year}-电影纪念海报.png`;
+    a.href = URL.createObjectURL(blob); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+  });
+}
+
+DATA.chapters.forEach((ch, i) => {
+  const b = document.createElement('button');
+  b.title = b.ariaLabel = `${pad(i + 1)} ${ch.shortTitle}`;
+  b.onclick = () => go(i);
+  $('#progress').append(b);
+});
+$('#prev').onclick = () => go(state.idx - 1);
+$('#next').onclick = () => go(state.idx + 1);
+$('#auto').onclick = () => {
+  if (!state.auto && state.idx === DATA.chapters.length - 1) go(0, true);
+  else { state.auto = !state.auto; syncUI(); }
+};
+$('#speed').onclick = () => {
+  state.speed = speeds[(speeds.indexOf(state.speed) + 1) % speeds.length];
+  $('#speed').textContent = state.speed.toFixed(1) + 'x';
+};
+$('#audio').onclick = () => { state.sound = !state.sound; syncUI(); };
+$('#full').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
+$('#read').onclick = () => openDialog(false);
+$('#menu').onclick = () => openDialog(true);
+$('#save').onclick = savePoster;
+$('#close').onclick = () => dialog.close();
+dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+  if (e.code === 'KeyO') return openDialog(true);
+  if (dialog.open) return;
+  if (e.code === 'Space' || e.code === 'KeyA') { e.preventDefault(); $('#auto').click(); }
+  else if (e.code === 'ArrowRight') { e.preventDefault(); go(state.idx + 1); }
+  else if (e.code === 'ArrowLeft') { e.preventDefault(); go(state.idx - 1); }
+  else if (e.code === 'KeyF') $('#full').click();
+});
+let wheelAt = -1000;
+addEventListener('wheel', e => {
+  if (!dialog.open && Math.abs(e.deltaY) > 20 && performance.now() - wheelAt > 650) {
+    wheelAt = performance.now(); go(state.idx + Math.sign(e.deltaY));
+  }
+}, { passive: true });
+addEventListener('resize', () => { resize(); draw(); });
+
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(.2, Math.max(0, (now - last) / 1000)); last = now;
+  if (document.hidden || dialog.open) return;
+  state.t += dt * (state.auto ? state.speed : 1);
+  tickMusic();
+  if (state.auto && state.t >= CH_DUR[state.idx]) {
+    if (state.idx < DATA.chapters.length - 1) go(state.idx + 1, true);
+    else { state.auto = false; syncUI(); }
+    return;
+  }
+  draw();
+}
+resize(); syncUI(); draw(); last = performance.now(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

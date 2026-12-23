@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026，把复杂留给系统 · PC 宽屏展厅</title>
+<style>
+  :root {
+    --bg: #080A0F;
+    --panel: #11151E;
+    --border: rgba(244, 241, 234, 0.12);
+    --text: #F4F1EA;
+    --muted: rgba(244, 241, 234, 0.68);
+    --accent: #E85D2A;
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--font-sans);
+    min-height: 100vh; padding: 56px max(32px, calc(50vw - 690px)) 88px;
+    background-image:
+      radial-gradient(920px 520px at 85% 8%, rgba(232,93,42,0.16), transparent 65%),
+      radial-gradient(720px 460px at 12% 90%, rgba(42,181,168,0.12), transparent 65%),
+      linear-gradient(to right, rgba(244,241,234,0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(244,241,234,0.03) 1px, transparent 1px);
+    background-size: auto, auto, 72px 72px, 72px 72px;
+  }
+  .eyebrow { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.16em; color: var(--accent); text-transform: uppercase; }
+  h1 { font-size: clamp(36px, 4.2vw, 58px); line-height: 1.12; letter-spacing: -0.025em; margin-top: 14px; }
+  .lead { font-size: 18px; line-height: 1.68; color: var(--muted); max-width: 880px; margin-top: 14px; }
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px;
+    margin: 34px 0 42px; padding: 22px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .st-val { font-size: 32px; font-weight: 800; font-family: "DIN Alternate", var(--font-sans); }
+  .st-lbl { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--card-ac, var(--accent));
+    padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+    transition: transform 0.24s, border-color 0.24s, box-shadow 0.24s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: rgba(244,241,234,0.28); box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+  .badge {
+    display: inline-block; padding: 4px 10px; font-size: 12px; font-family: var(--font-mono);
+    border: 1px solid color-mix(in srgb, var(--card-ac) 48%, transparent);
+    color: var(--card-ac); background: color-mix(in srgb, var(--card-ac) 12%, transparent);
+  }
+  .card h2 { font-size: 24px; margin-top: 14px; }
+  .card p { font-size: 14.5px; color: var(--muted); line-height: 1.68; margin-top: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px;
+    text-decoration: none; font-size: 14px; font-weight: 700;
+    background: var(--card-ac, var(--accent)); color: #090B10;
+  }
+  .btn.dark-text { color: #090B10; }
+  .btn.light-text { color: #fff; }
+  .foot {
+    margin-top: 40px; padding: 18px 22px; background: rgba(255,255,255,0.03);
+    border-left: 3px solid var(--accent); font-size: 13.5px; color: var(--muted); line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const DATA = {"brand":"见山科技","year":"2026","title":"2026，把复杂留给系统","subtitle":"产品与工程团队 · 年度工作总结","period":"2026.01 — 2026.12","example":true,"chapterCount":10,"posterStats":[{"value":"10 章","label":"年度全景"},{"value":"1.84 亿","label":"平台服务流水"},{"value":"862 家","label":"在营合作门店"},{"value":"99.96%","label":"核心链路可用性"},{"value":"4 条","label":"明年建设主线"}],"cards":[{"id":"cinema","href":"widescreen-cinema.html","badge":"一镜到底电影版 · 连续镜头转场","name":"电影运镜版","desc":"全视口双画布羽化铺满（适配 21:9/32:9 超宽屏），章间连续镜头转场，内嵌柔和钢琴和弦与动作音效、连播倍速与 1920×1080 纪念海报导出。","accent":"#E85D2A"},{"id":"luminous","href":"widescreen-luminous.html","badge":"浮光电影运镜 · 琉璃光场","name":"浮光记忆版","desc":"等比 cover 铺满星光流场与琉璃年章片头，随章节平滑切换情绪光色，顶底导航锚定居中安全宽，支持 1.0x–2.0x 自动影院连播与海报导出。","accent":"#D49E45"},{"id":"kinetic","href":"widescreen-kinetic.html","badge":"破风动感 · 节奏大字","name":"破风动感版","desc":"全屏能量线圈与加宽速度线画布、斜切巨字排版、顶部多段计时条与防闪眼柔光斜带切幕，支持轻节拍音效与倍速连播。","accent":"#C8FF2E"},{"id":"editorial","href":"widescreen-editorial.html","badge":"沉浸官网长卷 · 暗纸交替","name":"官网长卷版","desc":"自由滚屏沉浸叙事、暗黑与暖纸呼吸交替、鼠标追踪微光边框，顶栏与左侧章节轨在超宽屏下对齐主内容列，适合深度细读。","accent":"#2AB5A8"}]};
+const app = document.getElementById('app');
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+app.append(
+  el('div', 'eyebrow', `${DATA.brand} · ${DATA.year} PC WIDESCREEN GALLERY`),
+  el('h1', '', DATA.title),
+  el('p', 'lead', `${DATA.subtitle || ''}${DATA.subtitle ? ' · ' : ''}共 ${DATA.chapterCount} 章 · ${DATA.period}${DATA.example ? '（示例数据）' : ''}`)
+);
+if (DATA.posterStats && DATA.posterStats.length) {
+  const stats = el('div', 'stats');
+  DATA.posterStats.forEach(s => {
+    const box = el('div');
+    box.append(el('div', 'st-val', s.value), el('div', 'st-lbl', s.label));
+    stats.append(box);
+  });
+  app.append(stats);
+}
+const grid = el('section', 'grid');
+DATA.cards.forEach(c => {
+  const card = el('article', 'card');
+  card.style.setProperty('--card-ac', c.accent);
+  const top = el('div');
+  top.append(el('span', 'badge', c.badge), el('h2', '', c.name), el('p', '', c.desc));
+  const a = el('a', 'btn ' + (c.id === 'kinetic' ? 'dark-text' : 'light-text'), `打开${c.name} →`);
+  a.href = c.href;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  card.append(top, a);
+  grid.append(card);
+});
+app.append(grid);
+app.append(el('div', 'foot', '离线单文件合集，支持 16:9 标准屏与 21:9 / 32:9 超宽屏铺满展示。双击任意页面即可离线打开，无需联网。'));
+</script>
+</body>
+</html>

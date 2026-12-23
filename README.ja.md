@@ -1,6 +1,6 @@
 [简体中文](README.md) | [English](README.en.md) | **日本語** | [한국어](README.ko.md)
 
-# 年迹 · Year in Stories (`suu-year-in-stories`) · v2.4.0
+# 年迹 · Year in Stories (`suu-year-in-stories`) · v2.5.0
 
 数行のメモ、思い出の一コマ、または年間データを、オフラインでも開けるスマホ向けインタラクティブ年次レポート H5 に仕上げる AI Agent Skill です。**汎用テンプレート 10 種**、**フィットネス特化版 2 種**（68 秒インタラクティブ映像・360° 回転できる 3D フィギュア）、**両面 3D コレクション 3 種**を収録。アカウント登録・バックエンド・外部スクリプトは一切不要です。
 
@@ -28,6 +28,7 @@ https://github.com/user-attachments/assets/0dbe9fe2-9c9f-466a-a84d-d0b587b28cb7
 
 | デモ | 見どころ | リンク |
 | --- | --- | --- |
+| **PC ワイドスクリーン 4 種** | Cinema / Luminous / Kinetic / Editorial（16:9 & 21:9 ウルトラワイド対応・倍速再生） | [体験](https://bestsu0921.github.io/suu-year-in-stories/examples/widescreen.html) · [ローカル](examples/widescreen.html) |
 | **紫晶コレクション** | 360° 回転できる 3D フィギュア、ハイタッチ演出、プレート収集（全 8 幕） | [体験](https://bestsu0921.github.io/suu-year-in-stories/examples/crystal.html) · [ローカル](examples/crystal.html) |
 | **68 秒インタラクティブ映画** | 記録に応じて自動分岐（68秒 / 40秒 / 12秒）、無音 MP4 書き出し対応 | [体験](https://bestsu0921.github.io/suu-year-in-stories/examples/film.html) · [ローカル](examples/film.html) |
 | **選様・エディタ** | 同じ入力で 3 案を比較・編集し、単一オフライン H5 とポスターを出力 | [体験](https://bestsu0921.github.io/suu-year-in-stories/examples/studio.html) · [ローカル](examples/studio.html) |
